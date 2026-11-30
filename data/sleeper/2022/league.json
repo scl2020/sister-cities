@@ -146,6 +146,9 @@
   "draft_id": "836709682969174017",
   "last_read_id": null,
   "previous_league_id": "706540132538331136",
+  "bracket_id": 908814559756939300,
+  "bracket_overrides_id": null,
+  "group_id": null,
   "roster_positions": [
     "QB",
     "RB",
@@ -163,9 +166,6 @@
     "BN",
     "BN"
   ],
-  "bracket_id": 908814559756939300,
-  "bracket_overrides_id": null,
-  "group_id": null,
   "loser_bracket_id": 908814559761133600,
   "loser_bracket_overrides_id": null,
   "total_rosters": 10
