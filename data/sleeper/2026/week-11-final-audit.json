@@ -3,13 +3,17 @@
   "season": 2026,
   "week": 11,
   "scope": "regular season only",
-  "source": "Connected Sleeper Week 11 matchup totals, verified by summing every listed starter. Sleeper status/cumulative standings were still on Week 10 when the user declared Week 11 complete.",
+  "source": "Connected Sleeper Week 11 matchup totals, verified by summing every listed starter. Sleeper status/cumulative standings were still on Week 10 when the user declared Week 11 complete. Post-rollover recheck on Dec 1: all Week 11 scores unchanged; official Week 12 totals minus Week 12 scores reproduce all Week 11 cumulative totals exactly.",
   "verification": {
     "allTenTeamTotalsMatchStarterSums": true,
     "sleeperMatchupStatusAtFinalization": "in_progress",
     "sleeperCumulativeStandingsThroughWeek": 10,
     "priorWeekVerifiedFinal": true,
-    "canonicalPolicy": "Use finalized Week 10 baseline plus verified Week 11 matchup totals; preserve all prior accepted SCL corrections."
+    "canonicalPolicy": "Use finalized Week 10 baseline plus verified Week 11 matchup totals; preserve all prior accepted SCL corrections.",
+    "postRolloverVerified": true,
+    "sleeperMatchupStatus": "final",
+    "officialWeek11TotalsVerifiedByWeek12Reconciliation": true,
+    "postRolloverCumulativeStandingsThroughWeek": 12
   },
   "bestTeam": {
     "team": "Invincibles",
@@ -321,7 +325,7 @@
     "seasonStats": 14,
     "week11BestTeam": "Invincibles 179.56",
     "sleeperTotalsVerifiedByStarterSums": true,
-    "sleeperStatusLagDocumented": true,
+    "sleeperStatusLagDocumented": false,
     "noNewAllTimeRecord": true,
     "bestStartOfSeason": "Snorlax 4-0",
     "longestWinningStreak": "Invincibles 7",
@@ -338,6 +342,8 @@
       "angolarookie",
       "miami",
       "deeznutterz"
-    ]
+    ],
+    "sleeperStatusNowFinal": true,
+    "officialTotalsVerified": true
   }
 }
