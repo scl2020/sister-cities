@@ -2,7 +2,7 @@
 // SISTER CITIES — 2026 LIVE REGULAR-SEASON DATA
 // Canonical completed-week layer. Update FINALIZED_GAMES only after the user
 // declares a week complete; every derived view is rebuilt from that one source.
-// Weeks 1-11 source: finalized connected Sleeper results; Week 4 includes the 6ixOwls post-final scoring adjustment; Week 6 includes the commissioner-approved Deez Nutterz 111.28 lineup correction; Week 7 late Sleeper stat corrections are incorporated; Week 9 was re-verified after Sleeper rollover; Week 10 was re-verified after rollover; Week 11 totals were verified against connected Sleeper starter sums while rollover status lagged.
+// Weeks 1-12 source: finalized Sleeper results; prior accepted scoring corrections preserved; Weeks 11 and 12 verified after official rollover.
 // =====================
 
 (function initScl2026LiveSeason(){
@@ -89,23 +89,28 @@
     { week:11, matchupId:4, left:"maleksexcornflex" , leftScore:179.56, right:"svetunited"        , rightScore:117.74 },
     { week:11, matchupId:2, left:"daddytate"        , leftScore:117.74, right:"miami"             , rightScore:111.82 },
     { week:11, matchupId:3, left:"angolarookie"     , leftScore:126.20, right:"barjalona"         , rightScore:118.10 },
-    { week:11, matchupId:5, left:"deeznutterz"      , leftScore:119.96, right:"snorlax"           , rightScore:115.26 }
+    { week:11, matchupId:5, left:"deeznutterz"      , leftScore:119.96, right:"snorlax"           , rightScore:115.26 },
+
+    // WEEK 12
+    { week:12, matchupId:1, left:"drhtown", leftScore:151.32, right:"daddytate", rightScore:101.32 },
+    { week:12, matchupId:2, left:"sixowls", leftScore:160.82, right:"barjalona", rightScore:155.14 },
+    { week:12, matchupId:3, left:"maleksexcornflex", leftScore:170.92, right:"miami", rightScore:68.72 },
+    { week:12, matchupId:4, left:"angolarookie", leftScore:160.34, right:"snorlax", rightScore:144.14 },
+    { week:12, matchupId:5, left:"svetunited", leftScore:123.94, right:"deeznutterz", rightScore:132.20 }
   ]);
 
-  // Canonical cumulative totals after finalized Week 11. Sleeper's cumulative
-  // standings were still showing Week 10 when Week 11 was declared complete, so
-  // these use the finalized Week 10 baseline plus verified Week 11 matchup totals.
+  // Official Sleeper cumulative totals after finalized Week 12.
   const OFFICIAL_TOTALS = Object.freeze({
-    snorlax            : { pf:1658.60, pa:1582.84 },
-    sixowls            : { pf:1481.60, pa:1310.66 },
-    barjalona          : { pf:1403.16, pa:1397.92 },
-    maleksexcornflex   : { pf:1593.54, pa:1450.66 },
-    drhtown            : { pf:1423.16, pa:1519.12 },
-    svetunited         : { pf:1340.84, pa:1498.86 },
-    miami              : { pf:1501.84, pa:1472.58 },
-    deeznutterz        : { pf:1293.56, pa:1377.00 },
-    daddytate          : { pf:1395.34, pa:1413.70 },
-    angolarookie       : { pf:1308.44, pa:1376.74 }
+    maleksexcornflex   : { pf:1764.46, pa:1519.38 },
+    sixowls            : { pf:1642.42, pa:1465.80 },
+    snorlax            : { pf:1802.74, pa:1743.18 },
+    drhtown            : { pf:1574.48, pa:1620.44 },
+    daddytate          : { pf:1496.66, pa:1565.02 },
+    angolarookie       : { pf:1468.78, pa:1520.88 },
+    barjalona          : { pf:1558.30, pa:1558.74 },
+    svetunited         : { pf:1464.78, pa:1631.06 },
+    deeznutterz        : { pf:1425.76, pa:1500.94 },
+    miami              : { pf:1570.56, pa:1643.50 }
   });
 
   const completedWeek = FINALIZED_GAMES.reduce((max, game) => Math.max(max, Number(game.week) || 0), 0);
@@ -419,6 +424,6 @@
     standingsRows:standings.length,
     statsRows:seasonStats.length,
     h2hGamesCount:window.SISTER_CITIES_H2H_HISTORY?.gamesCount || null,
-    source:"Sleeper verified Weeks 1-11 data; prior accepted corrections preserved; Week 10 re-verified after rollover; Week 11 team totals cross-checked against starter sums while rollover status lagged"
+    source:"Sleeper finalized Weeks 1-12 data; Weeks 11 and 12 re-verified after official rollover; accepted prior corrections preserved"
   });
 })();
