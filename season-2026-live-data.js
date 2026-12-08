@@ -2,7 +2,7 @@
 // SISTER CITIES — 2026 LIVE REGULAR-SEASON DATA
 // Canonical completed-week layer. Update FINALIZED_GAMES only after the user
 // declares a week complete; every derived view is rebuilt from that one source.
-// Weeks 1-12 source: finalized Sleeper results; prior accepted scoring corrections preserved; Weeks 11 and 12 verified after official rollover.
+// Weeks 1-13 source: finalized Sleeper results; prior accepted scoring corrections preserved; Weeks 12 and 13 verified after official rollover.
 // =====================
 
 (function initScl2026LiveSeason(){
@@ -96,21 +96,28 @@
     { week:12, matchupId:2, left:"sixowls", leftScore:160.82, right:"barjalona", rightScore:155.14 },
     { week:12, matchupId:3, left:"maleksexcornflex", leftScore:170.92, right:"miami", rightScore:68.72 },
     { week:12, matchupId:4, left:"angolarookie", leftScore:160.34, right:"snorlax", rightScore:144.14 },
-    { week:12, matchupId:5, left:"svetunited", leftScore:123.94, right:"deeznutterz", rightScore:132.20 }
+    { week:12, matchupId:5, left:"svetunited", leftScore:123.94, right:"deeznutterz", rightScore:132.20 },
+
+    // WEEK 13
+    { week:13, matchupId:1, left:"drhtown", leftScore:159.22, right:"barjalona", rightScore:99.08 },
+    { week:13, matchupId:3, left:"sixowls", leftScore:100.98, right:"snorlax", rightScore:123.52 },
+    { week:13, matchupId:2, left:"maleksexcornflex", leftScore:107.12, right:"daddytate", rightScore:94.56 },
+    { week:13, matchupId:5, left:"angolarookie", leftScore:150.82, right:"svetunited", rightScore:108.16 },
+    { week:13, matchupId:4, left:"miami", leftScore:123.96, right:"deeznutterz", rightScore:65.90 }
   ]);
 
-  // Official Sleeper cumulative totals after finalized Week 12.
+  // Official Sleeper cumulative totals after finalized Week 13.
   const OFFICIAL_TOTALS = Object.freeze({
-    maleksexcornflex   : { pf:1764.46, pa:1519.38 },
-    sixowls            : { pf:1642.42, pa:1465.80 },
-    snorlax            : { pf:1802.74, pa:1743.18 },
-    drhtown            : { pf:1574.48, pa:1620.44 },
-    daddytate          : { pf:1496.66, pa:1565.02 },
-    angolarookie       : { pf:1468.78, pa:1520.88 },
-    barjalona          : { pf:1558.30, pa:1558.74 },
-    svetunited         : { pf:1464.78, pa:1631.06 },
-    deeznutterz        : { pf:1425.76, pa:1500.94 },
-    miami              : { pf:1570.56, pa:1643.50 }
+    maleksexcornflex   : { pf:1871.58, pa:1613.94 },
+    sixowls            : { pf:1743.40, pa:1589.32 },
+    snorlax            : { pf:1926.26, pa:1844.16 },
+    drhtown            : { pf:1733.70, pa:1719.52 },
+    angolarookie       : { pf:1619.60, pa:1629.04 },
+    daddytate          : { pf:1591.22, pa:1672.14 },
+    miami              : { pf:1694.52, pa:1709.40 },
+    barjalona          : { pf:1657.38, pa:1717.96 },
+    svetunited         : { pf:1572.94, pa:1781.88 },
+    deeznutterz        : { pf:1491.66, pa:1624.90 }
   });
 
   const completedWeek = FINALIZED_GAMES.reduce((max, game) => Math.max(max, Number(game.week) || 0), 0);
@@ -424,6 +431,6 @@
     standingsRows:standings.length,
     statsRows:seasonStats.length,
     h2hGamesCount:window.SISTER_CITIES_H2H_HISTORY?.gamesCount || null,
-    source:"Sleeper finalized Weeks 1-12 data; Weeks 11 and 12 re-verified after official rollover; accepted prior corrections preserved"
+    source:"Sleeper finalized Weeks 1-13 data; Weeks 12 and 13 re-verified after official rollover; accepted prior corrections preserved"
   });
 })();
