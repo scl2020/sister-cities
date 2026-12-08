@@ -1,0 +1,392 @@
+{
+  "leagueId": "1388938049026535424",
+  "season": 2026,
+  "week": 13,
+  "scope": "regular season only",
+  "source": "Finalized connected Sleeper Week 13 matchups and official cumulative standings, verified December 7, 2026.",
+  "verification": {
+    "allTenTeamTotalsMatchStarterSums": true,
+    "sleeperMatchupStatusAtFinalization": "final",
+    "sleeperCumulativeStandingsThroughWeek": 13,
+    "officialStandingsVerified": true,
+    "priorWeekVerifiedFinal": true,
+    "priorWeekCumulativeTotalsReconciled": true,
+    "allCanonicalGameSumsMatchOfficialTotals": true,
+    "canonicalPolicy": "Use finalized Sleeper scores and cumulative standings; preserve accepted earlier corrections."
+  },
+  "bestTeam": {
+    "team": "Dr. H-Town",
+    "points": 159.22
+  },
+  "matchups": [
+    {
+      "matchupId": 1,
+      "left": "Dr. H-Town",
+      "leftScore": 159.22,
+      "right": "Barjalona",
+      "rightScore": 99.08
+    },
+    {
+      "matchupId": 3,
+      "left": "6ixOwls",
+      "leftScore": 100.98,
+      "right": "Snorlax",
+      "rightScore": 123.52
+    },
+    {
+      "matchupId": 2,
+      "left": "Invincibles",
+      "leftScore": 107.12,
+      "right": "Spidey",
+      "rightScore": 94.56
+    },
+    {
+      "matchupId": 5,
+      "left": "Angola Rookie",
+      "leftScore": 150.82,
+      "right": "Trablos United",
+      "rightScore": 108.16
+    },
+    {
+      "matchupId": 4,
+      "left": "Buy the Dip-hins",
+      "leftScore": 123.96,
+      "right": "Deez Nutterz",
+      "rightScore": 65.9
+    }
+  ],
+  "canonicalCumulativeTotals": {
+    "maleksexcornflex": {
+      "pf": 1871.58,
+      "pa": 1613.94
+    },
+    "sixowls": {
+      "pf": 1743.4,
+      "pa": 1589.32
+    },
+    "snorlax": {
+      "pf": 1926.26,
+      "pa": 1844.16
+    },
+    "drhtown": {
+      "pf": 1733.7,
+      "pa": 1719.52
+    },
+    "angolarookie": {
+      "pf": 1619.6,
+      "pa": 1629.04
+    },
+    "daddytate": {
+      "pf": 1591.22,
+      "pa": 1672.14
+    },
+    "miami": {
+      "pf": 1694.52,
+      "pa": 1709.4
+    },
+    "barjalona": {
+      "pf": 1657.38,
+      "pa": 1717.96
+    },
+    "svetunited": {
+      "pf": 1572.94,
+      "pa": 1781.88
+    },
+    "deeznutterz": {
+      "pf": 1491.66,
+      "pa": 1624.9
+    }
+  },
+  "standings": [
+    {
+      "seed": 1,
+      "team": "Invincibles",
+      "record": "10-3",
+      "pf": 1871.58,
+      "pa": 1613.94
+    },
+    {
+      "seed": 2,
+      "team": "6ixOwls",
+      "record": "8-5",
+      "pf": 1743.4,
+      "pa": 1589.32
+    },
+    {
+      "seed": 3,
+      "team": "Snorlax",
+      "record": "7-6",
+      "pf": 1926.26,
+      "pa": 1844.16
+    },
+    {
+      "seed": 4,
+      "team": "Dr. H-Town",
+      "record": "7-6",
+      "pf": 1733.7,
+      "pa": 1719.52
+    },
+    {
+      "seed": 5,
+      "team": "Angola Rookie",
+      "record": "7-6",
+      "pf": 1619.6,
+      "pa": 1629.04
+    },
+    {
+      "seed": 6,
+      "team": "Spidey",
+      "record": "6-7",
+      "pf": 1591.22,
+      "pa": 1672.14
+    },
+    {
+      "seed": 7,
+      "team": "Buy the Dip-hins",
+      "record": "5-8",
+      "pf": 1694.52,
+      "pa": 1709.4
+    },
+    {
+      "seed": 8,
+      "team": "Barjalona",
+      "record": "5-8",
+      "pf": 1657.38,
+      "pa": 1717.96
+    },
+    {
+      "seed": 9,
+      "team": "Trablos United",
+      "record": "5-8",
+      "pf": 1572.94,
+      "pa": 1781.88
+    },
+    {
+      "seed": 10,
+      "team": "Deez Nutterz",
+      "record": "5-8",
+      "pf": 1491.66,
+      "pa": 1624.9
+    }
+  ],
+  "seasonStatsAudit": {
+    "longestWinningStreak": {
+      "value": 7,
+      "teams": [
+        "Invincibles"
+      ],
+      "details": "Weeks 3–9"
+    },
+    "bestStart": {
+      "value": "4-0",
+      "teams": [
+        "Snorlax"
+      ],
+      "details": "Weeks 1–4"
+    },
+    "longestLosingStreak": {
+      "value": 6,
+      "teams": [
+        "Barjalona",
+        "Trablos United"
+      ],
+      "details": "Weeks 8–13"
+    },
+    "bestRecord": {
+      "value": "10-3",
+      "teams": [
+        "Invincibles"
+      ]
+    },
+    "worstRecord": {
+      "value": "5-8",
+      "teams": [
+        "Buy the Dip-hins",
+        "Barjalona",
+        "Trablos United",
+        "Deez Nutterz"
+      ]
+    },
+    "mostTotalPoints": {
+      "value": 1926.26,
+      "teams": [
+        "Snorlax"
+      ]
+    },
+    "lowestTotalPoints": {
+      "value": 1491.66,
+      "teams": [
+        "Deez Nutterz"
+      ]
+    },
+    "mostBestTeamReports": {
+      "value": 4,
+      "teams": [
+        "Invincibles",
+        "Snorlax"
+      ]
+    },
+    "closestMatchup": {
+      "value": 1.6,
+      "week": 6,
+      "teams": [
+        "Barjalona",
+        "Trablos United"
+      ]
+    },
+    "biggestBlowout": {
+      "value": 102.2,
+      "week": 12,
+      "teams": [
+        "Invincibles",
+        "Buy the Dip-hins"
+      ]
+    },
+    "highestAverage": {
+      "value": 148.17,
+      "teams": [
+        "Snorlax"
+      ]
+    },
+    "highestWeek": {
+      "value": 201.42,
+      "week": 8,
+      "teams": [
+        "Buy the Dip-hins"
+      ]
+    },
+    "lowestWeek": {
+      "value": 65.9,
+      "week": 13,
+      "teams": [
+        "Deez Nutterz"
+      ]
+    },
+    "lowestAverage": {
+      "value": 114.74,
+      "teams": [
+        "Deez Nutterz"
+      ]
+    }
+  },
+  "allTimeAudit": {
+    "newRecord": true,
+    "records": [
+      {
+        "label": "Lowest points in a week",
+        "value": 65.9,
+        "team": "Deez Nutterz",
+        "season": 2026,
+        "week": 13,
+        "previous": {
+          "value": 68.72,
+          "team": "Buy the Dip-hins",
+          "season": 2026,
+          "week": 12
+        }
+      }
+    ],
+    "ties": [
+      {
+        "label": "Longest losing streak of the season",
+        "value": 6,
+        "teams": [
+          "Barjalona",
+          "Trablos United"
+        ],
+        "season": 2026,
+        "details": "Weeks 8–13"
+      }
+    ],
+    "notes": [
+      "Historical six-loss holders retained. Best start 4–0 remains tied with existing holders. Other eligible marks unchanged. Season-end-only categories remain excluded until Week 14."
+    ]
+  },
+  "rawMirrorNote": "Auto-sync snapshot differs from final connected Sleeper scores; verified final scores used instead.",
+  "rawMirrorDifferences": [
+    {
+      "rosterId": 1,
+      "team": "Dr. H-Town",
+      "mirrored": 138.22,
+      "verified": 159.22
+    },
+    {
+      "rosterId": 2,
+      "team": "6ixOwls",
+      "mirrored": 96.1,
+      "verified": 100.98
+    },
+    {
+      "rosterId": 3,
+      "team": "Invincibles",
+      "mirrored": 103.72,
+      "verified": 107.12
+    },
+    {
+      "rosterId": 5,
+      "team": "Angola Rookie",
+      "mirrored": 151.2,
+      "verified": 150.82
+    },
+    {
+      "rosterId": 7,
+      "team": "Barjalona",
+      "mirrored": 97.38,
+      "verified": 99.08
+    },
+    {
+      "rosterId": 9,
+      "team": "Deez Nutterz",
+      "mirrored": 63,
+      "verified": 65.9
+    },
+    {
+      "rosterId": 10,
+      "team": "Snorlax",
+      "mirrored": 122.12,
+      "verified": 123.52
+    }
+  ],
+  "sixPartAudit": {
+    "standings": "All ten seed/record/PF/PA rows match finalized Sleeper.",
+    "standingsSchedule": "Weeks 1–13 completed, 65 games.",
+    "seasonStats": "14 categories recomputed through Week 13.",
+    "allTimeRecords": "New low 65.90 and two new tied six-loss streak holders.",
+    "franchiseHub": "Regular-season W-L updated; playoff records unchanged.",
+    "h2h": "Five Week 13 games added; 336 historical plus 65 current games."
+  },
+  "qa": {
+    "completedWeek": 13,
+    "canonicalGames": 65,
+    "h2hGamesExpected": 401,
+    "teams": 10,
+    "seasonStats": 14,
+    "week13BestTeam": "Dr. H-Town 159.22",
+    "sleeperTotalsVerifiedByStarterSums": true,
+    "sleeperStatusLagDocumented": false,
+    "sleeperStatusNowFinal": true,
+    "officialStandingsVerified": true,
+    "officialTotalsVerified": true,
+    "scoreDifferences": 0,
+    "standingsDifferences": 0,
+    "noNewAllTimeRecord": false,
+    "newAllTimeRecord": "Deez Nutterz 65.90, lowest points in a week",
+    "newAllTimeTies": "Barjalona and Trablos United, 6 consecutive losses",
+    "bestStartOfSeason": "Snorlax 4-0",
+    "longestWinningStreak": "Invincibles 7",
+    "longestLosingStreak": "Barjalona, Trablos United 6",
+    "mostBestTeamReports": "Invincibles, Snorlax 4",
+    "standingsOrder": [
+      "maleksexcornflex",
+      "sixowls",
+      "snorlax",
+      "drhtown",
+      "angolarookie",
+      "daddytate",
+      "miami",
+      "barjalona",
+      "svetunited",
+      "deeznutterz"
+    ]
+  }
+}
