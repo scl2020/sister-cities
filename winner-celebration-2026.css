@@ -1,0 +1,81 @@
+/* SCL 2026 regular-season winner welcome celebration. Scoped to this dialog. */
+html.scl-celebration-open, html.scl-celebration-open body { overflow: hidden; }
+#scl-winner-celebration {
+  box-sizing:border-box; position:fixed; inset:0; margin:0; padding:0;
+  border:0; width:100%; height:100%; max-width:none; max-height:none;
+  background:transparent; color:#fff; overflow:hidden; isolation:isolate;
+  font-family:Inter,system-ui,sans-serif;
+}
+#scl-winner-celebration:not([open]) { display:none; }
+#scl-winner-celebration[open] { display:grid; place-items:center; }
+#scl-winner-celebration::backdrop { background:rgba(8,9,12,.78); }
+#scl-winner-celebration .scl-celebration-fireworks {
+  position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0;
+}
+#scl-winner-celebration .scl-winner-poster {
+  position:relative; z-index:1; overflow:hidden; isolation:isolate;
+  width:min(88vw, 80vh, 650px); aspect-ratio:1;
+  width:min(88vw, 80dvh, 650px);
+  container-type:inline-size;
+  border:1px solid #eac65e; border-radius:8px;
+  background:
+    radial-gradient(ellipse at 50% 43%, rgba(185,138,22,.28), transparent 53%),
+    linear-gradient(150deg,#08090c 7%,#17202b 49%,#090a0e 83%);
+  box-shadow:0 20px 70px rgba(0,0,0,.7),0 0 38px rgba(228,181,63,.19);
+  transform-origin:center;
+}
+#scl-winner-celebration.scl-celebration-playing .scl-winner-poster {
+  animation:scl-winner-entrance 5s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes scl-winner-entrance {
+  0% { opacity:0; transform:scale(.53); }
+  12% { opacity:1; transform:scale(.88); }
+  32% { opacity:1; transform:scale(.965); }
+  100% { opacity:1; transform:scale(1); }
+}
+#scl-winner-celebration .scl-winner-art { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+#scl-winner-celebration .scl-winner-content {
+  position:absolute; inset:5% 5.5% 4.5%; display:flex; flex-direction:column;
+  align-items:center; justify-content:space-between; text-align:center;
+}
+#scl-winner-celebration .scl-winner-brand {
+  display:flex; align-items:center; gap:.55em; font-size:clamp(9px,2.5vw,15px);
+  font-size:2.5cqw; font-weight:800; text-transform:uppercase; letter-spacing:.19em; color:#f6e5b0;
+}
+#scl-winner-celebration .scl-winner-brand img { width:3.9em; height:3.9em; object-fit:contain; }
+#scl-winner-celebration .scl-winner-year {
+  font-family:"Barlow Condensed",Impact,sans-serif; font-weight:800;
+  font-size:clamp(16px,5vw,37px); font-size:6.5cqw; line-height:.95; letter-spacing:.18em; color:#e6c46c;
+}
+#scl-winner-celebration .scl-winner-crest {
+  display:block; width:43%; height:38%; object-fit:contain; flex-shrink:0;
+  filter:drop-shadow(0 0 15px rgba(255,218,111,.35)) drop-shadow(0 8px 10px rgba(0,0,0,.6));
+}
+#scl-winner-celebration .scl-winner-name {
+  margin:0; font-family:"Barlow Condensed",Impact,sans-serif; font-weight:900;
+  font-size:clamp(32px,10vw,82px); font-size:13.7cqw;
+  line-height:.86; letter-spacing:.005em; text-transform:uppercase;
+  color:#fff5d5; text-shadow:0 2px 0 #9b7421,0 5px 15px #000;
+}
+#scl-winner-celebration .scl-winner-title {
+  font-family:"Barlow Condensed",Impact,sans-serif; font-weight:900;
+  font-size:clamp(19px,6vw,48px); font-size:7.7cqw; line-height:1;
+  color:#f3cd69; letter-spacing:.055em; text-transform:uppercase;
+}
+#scl-winner-celebration .scl-winner-footer {
+  display:flex; align-items:center; gap:.8em; font-weight:700; text-transform:uppercase;
+  letter-spacing:.14em; font-size:clamp(8px,2.2vw,13px); font-size:2.3cqw; color:#f6e5b0;
+}
+#scl-winner-celebration .scl-winner-footer:before,
+#scl-winner-celebration .scl-winner-footer:after { content:""; width:2.5em; height:1px; background:#d6af54; }
+#scl-winner-celebration .scl-winner-close {
+  position:absolute; z-index:3; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right));
+  width:48px; height:48px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.6);
+  border-radius:50%; background:#0b0b0d; color:white; cursor:pointer;
+  font:400 34px/1 system-ui,sans-serif; padding:0; box-shadow:0 4px 16px rgba(0,0,0,.4);
+}
+#scl-winner-celebration .scl-winner-close:hover { background:#403416; border-color:#f0ce73; }
+#scl-winner-celebration .scl-winner-close:focus-visible { outline:3px solid #f5d77d; outline-offset:4px; }
+@media (prefers-reduced-motion:reduce) {
+  #scl-winner-celebration.scl-celebration-playing .scl-winner-poster { animation:none; }
+}
