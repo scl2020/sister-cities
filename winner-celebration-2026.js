@@ -41,8 +41,8 @@
         <div class="scl-winner-year">2026</div>
         <img class="scl-winner-crest" src="${crest}" alt="Invincibles team crest">
         <h1 class="scl-winner-name" id="scl-winner-heading">Invincibles</h1>
-        <div class="scl-winner-title" id="scl-winner-description">Regular Season Champions</div>
-        <div class="scl-winner-footer">Congratulations</div>
+        <div class="scl-winner-title" id="scl-winner-description">Regular Season Champion</div>
+        <div class="scl-winner-footer" aria-hidden="true"></div>
       </div>
     </section>`;
   document.body.appendChild(dialog);
