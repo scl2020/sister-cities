@@ -40,7 +40,7 @@
   panel.innerHTML = `
     <div class="h2h-shell">
       <div class="h2h-brand">
-        <img class="h2h-brand-logo" src="/sister-cities/assets/league-logo.png" alt="Sister Cities league logo">
+        <img class="h2h-brand-logo scl-lettermark" src="./assets/scl-wordmark.svg?v=20261208a" alt="SCL">
         <div class="h2h-brand-lockup">
           <span class="h2h-brand-title">HEAD2HEAD</span>
         </div>

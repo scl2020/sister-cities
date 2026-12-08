@@ -37,7 +37,7 @@
         <path d="M65 477H535 M120 485H480" stroke="#d9b356" stroke-opacity=".22"/>
       </svg>
       <div class="scl-winner-content">
-        <div class="scl-winner-brand"><img src="./assets/league-logo.png" alt="">Sister Cities League</div>
+        <div class="scl-winner-brand"><img src="./assets/league-logo.png" alt="Sister Cities League crest"><img class="scl-lettermark" src="./assets/scl-wordmark.svg?v=20261208a" alt="SCL"></div>
         <div class="scl-winner-year">2026</div>
         <img class="scl-winner-crest" src="${crest}" alt="Invincibles team crest">
         <h1 class="scl-winner-name" id="scl-winner-heading">Invincibles</h1>

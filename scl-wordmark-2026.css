@@ -1,0 +1,9 @@
+/* Approved SCL secondary wordmark. Original league crest remains unchanged. */
+.header .brand-title { display:flex; align-items:center; }
+.header .scl-lettermark { display:block; width:132px; height:auto; max-width:100%; }
+#tab-h2h .h2h-brand-logo.scl-lettermark { width:106px; height:66px; object-fit:contain; flex:0 0 auto; }
+#scl-winner-celebration .scl-winner-brand .scl-lettermark { width:11em; height:3.9em; object-fit:contain; display:block; flex:0 0 auto; }
+@media(max-width:640px){
+  .header .scl-lettermark { width:112px; }
+  #tab-h2h .h2h-brand-logo.scl-lettermark { width:82px; height:54px; }
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1407 442" role="img" aria-label="SCL">
+<title>SCL — Sister Cities League wordmark</title>
+<defs><linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f6f6f6"/><stop offset="1" stop-color="#bfc1c4"/></linearGradient></defs>
+<g fill="#fafafa">
+<path d="M646 5H259C184 5 126 51 104 107C91 132 91 155 102 166C116 191 146 204 176 204H409C432 204 422 232 396 244H73L5 335H397C475 335 524 285 549 222C575 161 535 122 475 122H243C224 122 239 87 257 87H578Z"/>
+<path d="M1086 5H789C717 5 651 46 623 101L571 207C548 257 559 289 596 317C612 330 632 335 657 335H930L977 243H732C695 243 685 220 696 187C719 135 753 87 788 87H1032Z"/>
+<path d="M1116 5L957 335H1340L1401 236H1129L1242 5Z"/>
+</g>
+<g fill="url(#silver)">
+<path d="M28 436C320 375 583 360 827 361H1200L1164 416C1010 416 866 405 707 405C485 402 251 415 28 436Z"/>
+<path d="M1266 361H1232L1196 414H1231Z"/>
+<path d="M1326 361H1287L1253 414H1290Z"/>
+</g></svg>
