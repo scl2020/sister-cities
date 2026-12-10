@@ -1,9 +1,59 @@
 /* Approved SCL secondary wordmark. Original league crest remains unchanged. */
 .header .brand-title { display:flex; align-items:center; }
 .header .scl-lettermark { display:block; width:98px; height:auto; max-width:100%; }
-#tab-h2h .h2h-brand-logo.scl-lettermark { width:106px; height:66px; object-fit:contain; flex:0 0 auto; filter:brightness(0); }
-#scl-winner-celebration .scl-winner-brand .scl-lettermark { width:8em; height:3.9em; object-fit:contain; display:block; flex:0 0 auto; }
+
+/* Inset broadcast masthead: white original wordmark, black SCL background. */
+#tab-h2h .h2h-brand {
+  box-sizing:border-box;
+  width:100%;
+  min-height:64px;
+  padding:12px 18px;
+  gap:16px;
+  background:#08090c;
+  border:1px solid #24252a;
+  border-bottom:2px solid #b18a00;
+  border-radius:8px;
+}
+#tab-h2h .h2h-brand .h2h-brand-logo.scl-lettermark {
+  display:block;
+  width:106px;
+  height:auto;
+  aspect-ratio:1407 / 442;
+  object-fit:contain;
+  flex:0 0 auto;
+  filter:none;
+}
+#tab-h2h .h2h-brand .h2h-brand-lockup {
+  align-items:center;
+  border-left:1px solid rgba(255,255,255,.24);
+  padding-left:16px;
+}
+#tab-h2h .h2h-brand .h2h-brand-title {
+  color:#fff;
+  font-weight:700;
+  letter-spacing:1.5px;
+}
+
+/* Poster: give the official league crest priority over the secondary mark. */
+#scl-winner-celebration .scl-winner-brand { gap:.8em; flex:0 0 auto; }
+#scl-winner-celebration .scl-winner-brand img:not(.scl-lettermark) {
+  width:5.4em; height:5.4em; object-fit:contain; flex:0 0 auto;
+}
+#scl-winner-celebration .scl-winner-brand .scl-lettermark {
+  width:6em; height:auto; aspect-ratio:1407 / 442;
+  object-fit:contain; display:block; flex:0 0 auto;
+}
+@media(max-width:720px){
+  #tab-h2h .h2h-brand,
+  html.scl-crios #tab-h2h .h2h-brand {
+    min-height:54px; padding:10px 12px; gap:12px;
+  }
+  #tab-h2h .h2h-brand .h2h-brand-logo.scl-lettermark {
+    width:82px; height:auto;
+  }
+  #tab-h2h .h2h-brand .h2h-brand-lockup { padding-left:12px; }
+  #tab-h2h .h2h-brand .h2h-brand-title { font-size:17px; letter-spacing:1.3px; }
+}
 @media(max-width:640px){
   .header .scl-lettermark { width:84px; }
-  #tab-h2h .h2h-brand-logo.scl-lettermark { width:82px; height:54px; }
 }
