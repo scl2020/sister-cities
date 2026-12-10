@@ -2,16 +2,16 @@
 .header .brand-title { display:flex; align-items:center; }
 .header .scl-lettermark { display:block; width:98px; height:auto; max-width:100%; }
 
-/* Inset broadcast masthead: white original wordmark, black SCL background. */
+/* Inset broadcast masthead: white wordmark, crest-inspired deep blue and red. */
 #tab-h2h .h2h-brand {
   box-sizing:border-box;
   width:100%;
   min-height:64px;
   padding:12px 18px;
   gap:16px;
-  background:#08090c;
-  border:1px solid #24252a;
-  border-bottom:2px solid #b18a00;
+  background:#003b70;
+  border:1px solid #003b70;
+  border-bottom:2px solid #c52228;
   border-radius:8px;
 }
 #tab-h2h .h2h-brand .h2h-brand-logo.scl-lettermark {
