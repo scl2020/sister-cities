@@ -111,7 +111,7 @@
   <link rel="stylesheet" href="./season-stats-holder-grid-2026.css?v=20260924a" />
   <link rel="stylesheet" href="./winner-celebration-2026.css?v=20261208a" />
   <link rel="stylesheet" href="./scl-wordmark-2026.css?v=20261214solidcard" />
-  <link rel="stylesheet" href="./playoffs-2026.css?v=20261214ladderdesign" />
+  <link rel="stylesheet" href="./playoffs-2026.css?v=20261214yearpicker" />
   <link rel="stylesheet" href="./feature-spacing-2026.css?v=20261214compact" />
   <link rel="stylesheet" href="./playoffs-archive.css?v=20261214minitrophy" />
 </head>
@@ -231,17 +231,23 @@
         <img class="scl-playoffs-wordmark" src="./assets/scl-wordmark.svg?v=20261208a" alt="SCL">
         <div class="scl-playoffs-lockup"><span class="scl-playoffs-title">PLAYOFFS</span></div>
       </div>
-      <div class="season-years scl-playoffs-years" role="tablist" aria-label="Playoff year">
-        <button type="button" id="playoffs-year-2026" class="playoffs-year-button active" role="tab" aria-selected="true" aria-controls="playoffs-panel-2026" tabindex="0" data-playoffs-year="2026">2026</button>
-        <button type="button" id="playoffs-year-2025" class="playoffs-year-button" role="tab" aria-selected="false" aria-controls="playoffs-panel-2025" tabindex="-1" data-playoffs-year="2025">2025</button>
-        <button type="button" id="playoffs-year-2024" class="playoffs-year-button" role="tab" aria-selected="false" aria-controls="playoffs-panel-2024" tabindex="-1" data-playoffs-year="2024">2024</button>
-        <button type="button" id="playoffs-year-2023" class="playoffs-year-button" role="tab" aria-selected="false" aria-controls="playoffs-panel-2023" tabindex="-1" data-playoffs-year="2023">2023</button>
-        <button type="button" id="playoffs-year-2022" class="playoffs-year-button" role="tab" aria-selected="false" aria-controls="playoffs-panel-2022" tabindex="-1" data-playoffs-year="2022">2022</button>
-        <button type="button" id="playoffs-year-2021" class="playoffs-year-button" role="tab" aria-selected="false" aria-controls="playoffs-panel-2021" tabindex="-1" data-playoffs-year="2021">2021</button>
-        <button type="button" id="playoffs-year-2020" class="playoffs-year-button" role="tab" aria-selected="false" aria-controls="playoffs-panel-2020" tabindex="-1" data-playoffs-year="2020">2020</button>
+      <div class="scl-playoffs-year-picker">
+        <button type="button" id="playoffs-year-toggle" class="scl-playoffs-year-toggle" aria-label="Playoff year: 2026" aria-expanded="false" aria-controls="playoffs-year-options">
+          <span id="playoffs-year-value">2026</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div id="playoffs-year-options" class="scl-playoffs-year-options" role="group" aria-label="Choose playoff year" hidden>
+          <button type="button" data-playoffs-year="2026" aria-current="true">2026</button>
+          <button type="button" data-playoffs-year="2025">2025</button>
+          <button type="button" data-playoffs-year="2024">2024</button>
+          <button type="button" data-playoffs-year="2023">2023</button>
+          <button type="button" data-playoffs-year="2022">2022</button>
+          <button type="button" data-playoffs-year="2021">2021</button>
+          <button type="button" data-playoffs-year="2020">2020</button>
+        </div>
       </div>
       <div id="scl-playoffs-content">
-        <div id="playoffs-panel-2026" role="tabpanel" aria-labelledby="playoffs-year-2026">
+        <div id="playoffs-panel-2026" role="region" aria-label="2026 playoffs">
           <section class="scl-ladder" aria-labelledby="scl-ladder-title">
             <h2 id="scl-ladder-title" class="scl-ladder-title">Week 15 · Live Ladder</h2>
             <section class="scl-ladder-group scl-ladder-safe" aria-labelledby="scl-ladder-safe-title">
@@ -267,7 +273,7 @@
             </section>
           </section>
         </div>
-        <div id="playoffs-panel-2025" role="tabpanel" aria-labelledby="playoffs-year-2025" hidden>
+        <div id="playoffs-panel-2025" role="region" aria-label="2025 playoffs" hidden>
           <section class="scl-archive-bracket" aria-label="2025 playoff bracket">
             <h2 class="scl-bracket-round">First round</h2>
             <div class="scl-bracket-pair scl-bracket-opening">
@@ -293,11 +299,11 @@
             <div class="scl-bracket-champion-crest"><span class="scl-bracket-champion-logo-frame"><img src="./assets/trablos-united-2026.jpg" alt="Trablos United logo" width="54" height="54" loading="lazy"></span></div>
           </section>
         </div>
-        <div id="playoffs-panel-2024" role="tabpanel" aria-labelledby="playoffs-year-2024" hidden></div>
-        <div id="playoffs-panel-2023" role="tabpanel" aria-labelledby="playoffs-year-2023" hidden></div>
-        <div id="playoffs-panel-2022" role="tabpanel" aria-labelledby="playoffs-year-2022" hidden></div>
-        <div id="playoffs-panel-2021" role="tabpanel" aria-labelledby="playoffs-year-2021" hidden></div>
-        <div id="playoffs-panel-2020" role="tabpanel" aria-labelledby="playoffs-year-2020" hidden></div>
+        <div id="playoffs-panel-2024" role="region" aria-label="2024 playoffs" hidden></div>
+        <div id="playoffs-panel-2023" role="region" aria-label="2023 playoffs" hidden></div>
+        <div id="playoffs-panel-2022" role="region" aria-label="2022 playoffs" hidden></div>
+        <div id="playoffs-panel-2021" role="region" aria-label="2021 playoffs" hidden></div>
+        <div id="playoffs-panel-2020" role="region" aria-label="2020 playoffs" hidden></div>
       </div>
     </div>
   </section>
@@ -351,6 +357,6 @@
 <script src="./champion-trophy-3d.js?v=20260903f"></script>
 <script src="./season-schedule-modal-2026.js?v=20260915w1"></script>
 <script src="./winner-celebration-2026.js?v=20261208c"></script>
-<script src="./playoffs-2026.js?v=20261214archive"></script>
+<script src="./playoffs-2026.js?v=20261214yearpicker"></script>
 </body>
 </html>

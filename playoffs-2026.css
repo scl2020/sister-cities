@@ -48,20 +48,44 @@
   .site-tab-nav .tab, html.scl-crios .site-tab-nav .tab { font-size:11.5px; }
 }
 
-/* Year pills sit directly on the blue card, with no shared white wrapper.
-   Retain the Season pill shape, typography and pale-gold selected state. */
-#tab-playoffs .scl-playoffs-years {
-  margin:0 0 24px;
+/* Single centered year control. Menu floats above content without shifting the ladder. */
+#tab-playoffs .scl-playoffs-year-picker {
+  position:relative; z-index:5; width:max-content; max-width:100%; margin:0 auto 12px;
+  font-family:"Barlow Condensed",Inter,sans-serif;
 }
-#tab-playoffs .playoffs-year-button {
-  background:#fff; color:var(--text); border-color:#fff;
+#tab-playoffs .scl-playoffs-year-toggle {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  min-width:100px; min-height:36px; padding:6px 15px;
+  border:1px solid #d5b74f; border-radius:999px;
+  background:#f6f2e4; color:#07101f; font:700 16px/1.15 "Barlow Condensed",Inter,sans-serif;
+  cursor:pointer;
 }
-#tab-playoffs .playoffs-year-button.active {
-  background:#f6f2e4; border-color:#d5b74f;
-  box-shadow:inset 0 0 0 1px rgba(177,138,0,.10);
+#tab-playoffs .scl-playoffs-year-toggle[aria-expanded="true"] svg { transform:rotate(180deg); }
+#tab-playoffs .scl-playoffs-year-options {
+  position:absolute; top:calc(100% + 5px); left:50%; transform:translateX(-50%);
+  width:112px; max-height: min(320px, 60vh); overflow:auto;
+  background:#fff; border:1px solid #dfe3e8; border-radius:10px;
+  box-shadow:0 8px 24px rgba(0,0,0,.28); padding:4px; color:#07101f;
 }
-#tab-playoffs .playoffs-year-button:focus-visible {
-  outline:2px solid #fff; outline-offset:3px;
+#tab-playoffs .scl-playoffs-year-options[hidden] { display:none; }
+#tab-playoffs .scl-playoffs-year-options button {
+  display:block; width:100%; min-height:38px; padding:6px 10px;
+  border:0; border-radius:6px; background:#fff; color:#07101f;
+  font:700 16px/1.2 "Barlow Condensed",Inter,sans-serif; cursor:pointer;
+}
+#tab-playoffs .scl-playoffs-year-options button[aria-current="true"] {
+  background:#f6f2e4; color:#705800;
+}
+#tab-playoffs .scl-playoffs-year-options button:hover { background:#eef2f7; }
+#tab-playoffs .scl-playoffs-year-toggle:focus-visible,
+#tab-playoffs .scl-playoffs-year-options button:focus-visible {
+  outline:2px solid #b18a00; outline-offset:-2px;
+}
+#tab-playoffs #scl-playoffs-content > [hidden] { display:none !important; }
+@media(max-width:720px) {
+  #tab-playoffs .scl-playoffs-year-picker { margin-bottom:10px; }
+  #tab-playoffs .scl-playoffs-year-toggle { min-width:92px; min-height:36px; font-size:14px; }
+  #tab-playoffs .scl-playoffs-year-options button { min-height:38px; font-size:15px; }
 }
 
 /* Week 15 ladder — tonal SCL blue, no nested outer card or seed labels. */
