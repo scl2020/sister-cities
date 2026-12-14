@@ -48,6 +48,22 @@
   .site-tab-nav .tab, html.scl-crios .site-tab-nav .tab { font-size:11.5px; }
 }
 
+/* Year pills sit directly on the blue card, with no shared white wrapper.
+   Retain the Season pill shape, typography and pale-gold selected state. */
+#tab-playoffs .scl-playoffs-years {
+  margin:0 0 24px;
+}
+#tab-playoffs .playoffs-year-button {
+  background:#fff; color:var(--text); border-color:#fff;
+}
+#tab-playoffs .playoffs-year-button.active {
+  background:#f6f2e4; border-color:#d5b74f;
+  box-shadow:inset 0 0 0 1px rgba(177,138,0,.10);
+}
+#tab-playoffs .playoffs-year-button:focus-visible {
+  outline:2px solid #fff; outline-offset:3px;
+}
+
 /* Cinematic square poster. Use the original winner entrance keyframes. */
 html.scl-playoffs-open, html.scl-playoffs-open body { overflow:hidden; }
 #scl-playoffs-launch {
