@@ -111,7 +111,7 @@
   <link rel="stylesheet" href="./season-stats-holder-grid-2026.css?v=20260924a" />
   <link rel="stylesheet" href="./winner-celebration-2026.css?v=20261208a" />
   <link rel="stylesheet" href="./scl-wordmark-2026.css?v=20261214solidcard" />
-  <link rel="stylesheet" href="./playoffs-2026.css?v=20261214individualyears" />
+  <link rel="stylesheet" href="./playoffs-2026.css?v=20261214ladderdesign" />
 </head>
 
 <body>
@@ -239,7 +239,32 @@
         <button type="button" id="playoffs-year-2020" class="playoffs-year-button" role="tab" aria-selected="false" aria-controls="playoffs-panel-2020" tabindex="-1" data-playoffs-year="2020">2020</button>
       </div>
       <div id="scl-playoffs-content">
-        <div id="playoffs-panel-2026" role="tabpanel" aria-labelledby="playoffs-year-2026"></div>
+        <div id="playoffs-panel-2026" role="tabpanel" aria-labelledby="playoffs-year-2026">
+          <section class="scl-ladder" aria-labelledby="scl-ladder-title">
+            <h2 id="scl-ladder-title" class="scl-ladder-title">Week 15 · Live Ladder</h2>
+            <section class="scl-ladder-group scl-ladder-safe" aria-labelledby="scl-ladder-safe-title">
+              <div class="scl-ladder-band">
+                <h3 id="scl-ladder-safe-title">Safe</h3>
+                <span>Currently advancing</span>
+              </div>
+              <ul class="scl-ladder-list" id="scl-ladder-safe-teams"></ul>
+            </section>
+            <section class="scl-ladder-group scl-ladder-danger" aria-labelledby="scl-ladder-danger-title">
+              <div class="scl-ladder-band">
+                <h3 id="scl-ladder-danger-title">In danger</h3>
+                <span>Last qualifying spot</span>
+              </div>
+              <ul class="scl-ladder-list" id="scl-ladder-danger-teams"></ul>
+            </section>
+            <div class="scl-ladder-cut"><span>Elimination line</span></div>
+            <section class="scl-ladder-group scl-ladder-out" aria-labelledby="scl-ladder-out-title">
+              <div class="scl-ladder-band">
+                <h3 id="scl-ladder-out-title">Eliminated</h3>
+              </div>
+              <ul class="scl-ladder-list" id="scl-ladder-out-teams"></ul>
+            </section>
+          </section>
+        </div>
         <div id="playoffs-panel-2025" role="tabpanel" aria-labelledby="playoffs-year-2025" hidden></div>
         <div id="playoffs-panel-2024" role="tabpanel" aria-labelledby="playoffs-year-2024" hidden></div>
         <div id="playoffs-panel-2023" role="tabpanel" aria-labelledby="playoffs-year-2023" hidden></div>
@@ -299,6 +324,6 @@
 <script src="./champion-trophy-3d.js?v=20260903f"></script>
 <script src="./season-schedule-modal-2026.js?v=20260915w1"></script>
 <script src="./winner-celebration-2026.js?v=20261208c"></script>
-<script src="./playoffs-2026.js?v=20261214playoffyears"></script>
+<script src="./playoffs-2026.js?v=20261214ladderdesign"></script>
 </body>
 </html>
