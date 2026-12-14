@@ -111,6 +111,7 @@
   <link rel="stylesheet" href="./season-stats-holder-grid-2026.css?v=20260924a" />
   <link rel="stylesheet" href="./winner-celebration-2026.css?v=20261208a" />
   <link rel="stylesheet" href="./scl-wordmark-2026.css?v=20261214solidcard" />
+  <link rel="stylesheet" href="./playoffs-2026.css?v=20261214launch" />
 </head>
 
 <body>
@@ -151,6 +152,7 @@
       <button class="tab" data-tab="records">All Time Records</button>
       <button class="tab" data-tab="franchise">Franchise Hub</button>
       <button class="tab" data-tab="h2h">H2H</button>
+      <button class="tab" data-tab="playoffs">Playoffs</button>
     </div>
   </div>
 </nav>
@@ -220,6 +222,17 @@
   <!-- H2H TAB -->
   <section id="tab-h2h" class="tabpanel"></section>
 
+  <!-- PLAYOFFS TAB — content reserved for the upcoming postseason build -->
+  <section id="tab-playoffs" class="tabpanel">
+    <div class="scl-playoffs-shell">
+      <div class="scl-playoffs-brand">
+        <img class="scl-playoffs-wordmark" src="./assets/scl-wordmark.svg?v=20261208a" alt="SCL">
+        <div class="scl-playoffs-lockup"><span class="scl-playoffs-title">PLAYOFFS</span></div>
+      </div>
+      <div id="scl-playoffs-content"></div>
+    </div>
+  </section>
+
   <!-- FRANCHISE PROFILE MODAL (placeholder content for now) -->
   <div id="franchiseModal" class="franchise-modal" aria-hidden="true" style="display:none;">
     <span class="franchise-close" id="franchiseClose">&times;</span>
@@ -269,5 +282,6 @@
 <script src="./champion-trophy-3d.js?v=20260903f"></script>
 <script src="./season-schedule-modal-2026.js?v=20260915w1"></script>
 <script src="./winner-celebration-2026.js?v=20261208c"></script>
+<script src="./playoffs-2026.js?v=20261214launch"></script>
 </body>
 </html>
