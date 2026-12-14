@@ -1,4 +1,4 @@
-/* Independent postseason year navigation. Historical panels remain empty. */
+/* Independent postseason year navigation. */
 (function initPlayoffsYears(){
   "use strict";
   const root = document.getElementById('tab-playoffs');
@@ -32,6 +32,15 @@
     });
   });
   select(0);
+})();
+
+/* Historical bracket identity: use the same logo renderer as Season. */
+(function initPlayoffsArchive(){
+  "use strict";
+  if(typeof teamPill !== 'function') return;
+  document.querySelectorAll('#tab-playoffs [data-bracket-team]').forEach(slot => {
+    slot.innerHTML = teamPill(slot.dataset.bracketTeam,'scl-bracket-pill');
+  });
 })();
 
 /* Week 15 design-only placeholder. Fixed field and 0.00 scores; no live data. */

@@ -1,0 +1,94 @@
+/* Compact historical knockout brackets. Reusable across archived seasons. */
+#tab-playoffs .scl-archive-bracket {
+  max-width:640px; margin:0 auto; color:#fff;
+  --bracket-line:rgba(190,218,242,.38);
+}
+#tab-playoffs .scl-bracket-round {
+  text-align:center; font:700 13px/1.2 "Barlow Condensed",Inter,sans-serif;
+  letter-spacing:1.15px; text-transform:uppercase; color:#c7d9eb;
+  margin:0 0 7px;
+}
+#tab-playoffs .scl-bracket-pair {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
+}
+#tab-playoffs .scl-bracket-lane { display:grid; gap:6px; min-width:0; }
+#tab-playoffs .scl-bracket-game {
+  background:#082f53; border:1px solid rgba(184,214,241,.22);
+  border-radius:7px; overflow:hidden; min-width:0;
+}
+#tab-playoffs .scl-bracket-team {
+  display:flex; align-items:center; gap:6px; padding:5px 8px; min-height:37px;
+  border-left:2px solid transparent; min-width:0;
+}
+#tab-playoffs .scl-bracket-team + .scl-bracket-team {
+  border-top:1px solid rgba(184,214,241,.13);
+}
+#tab-playoffs .scl-bracket-team.is-winner {
+  background:rgba(255,255,255,.055); border-left-color:#a3d7bb;
+}
+#tab-playoffs .scl-bracket-team.is-loser { color:#c2d0de; }
+#tab-playoffs .scl-bracket-team.is-champion {
+  background:#534725; border-left-color:#e7c66d; color:#fff1c8;
+}
+#tab-playoffs .scl-bracket-seed {
+  flex:0 0 12px; color:#b6cce1; font:700 12px/1 "Barlow Condensed",Inter,sans-serif; text-align:center;
+}
+#tab-playoffs .scl-bracket-identity { flex:1; min-width:0; }
+#tab-playoffs .scl-bracket-pill {
+  display:flex; align-items:center; gap:7px; min-width:0; flex-direction:row;
+}
+#tab-playoffs .scl-bracket-pill .logo-dot {
+  flex:0 0 26px; width:26px; height:26px; border:0; background:transparent;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+#tab-playoffs .scl-bracket-pill .logo-img { width:100%; height:100%; }
+#tab-playoffs .scl-bracket-pill .team-pill-text {
+  font-size:13px; line-height:1.2; font-weight:500; color:inherit;
+  white-space:normal; overflow-wrap:normal;
+}
+#tab-playoffs .is-winner .scl-bracket-pill .team-pill-text,
+#tab-playoffs .is-champion .scl-bracket-pill .team-pill-text { font-weight:700; }
+#tab-playoffs .scl-bracket-bye {
+  font:700 10px/1 "Barlow Condensed",Inter,sans-serif; letter-spacing:.5px; color:#c2d6e9;
+}
+#tab-playoffs .scl-bracket-win { color:#f5d782; font-size:13px; font-weight:800; }
+#tab-playoffs .scl-bracket-opening { padding-bottom:13px; }
+#tab-playoffs .scl-bracket-opening .scl-bracket-lane { position:relative; }
+#tab-playoffs .scl-bracket-opening .scl-bracket-lane::after {
+  content:""; position:absolute; top:100%; left:50%; height:8px;
+  border-left:1px solid var(--bracket-line);
+}
+#tab-playoffs .scl-bracket-semis { position:relative; padding-bottom:24px; }
+#tab-playoffs .scl-bracket-semis::before {
+  content:""; position:absolute; top:calc(100% - 24px); left:calc(25% - 3px);
+  right:calc(25% - 3px); height:11px;
+  border:1px solid var(--bracket-line); border-top:0; border-radius:0 0 3px 3px;
+}
+#tab-playoffs .scl-bracket-semis::after {
+  content:""; position:absolute; top:calc(100% - 13px); left:50%; height:8px;
+  border-left:1px solid var(--bracket-line);
+}
+#tab-playoffs .scl-bracket-final { max-width:310px; margin:0 auto; }
+#tab-playoffs .scl-bracket-final .scl-bracket-game { border-color:rgba(231,198,109,.6); }
+#tab-playoffs .scl-bracket-champion {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px;
+  margin:10px auto 0; color:#f4d780; font:700 15px/1.2 "Barlow Condensed",Inter,sans-serif;
+}
+#tab-playoffs .scl-bracket-champion-label {
+  color:#f4d780; font-size:11px; letter-spacing:.7px; text-transform:uppercase;
+}
+@media(max-width:720px) {
+  #tab-playoffs .scl-bracket-pair { gap:8px; }
+  #tab-playoffs .scl-bracket-team { padding:5px 5px; gap:4px; min-height:34px; }
+  #tab-playoffs .scl-bracket-seed { flex-basis:10px; font-size:11px; }
+  #tab-playoffs .scl-bracket-pill { gap:5px; }
+  #tab-playoffs .scl-bracket-pill .logo-dot { flex-basis:23px; width:23px; height:23px; }
+  #tab-playoffs .scl-bracket-pill .team-pill-text { font-size:11.5px; }
+  #tab-playoffs .scl-bracket-final { max-width:245px; }
+  #tab-playoffs .scl-bracket-semis::before { left:calc(25% - 2px); right:calc(25% - 2px); }
+}
+@media(max-width:340px) {
+  #tab-playoffs .scl-bracket-pill .team-pill-text { font-size:11px; }
+  #tab-playoffs .scl-bracket-pill .logo-dot { flex-basis:20px; width:20px; height:20px; }
+  #tab-playoffs .scl-bracket-team { padding-inline:3px; }
+}
