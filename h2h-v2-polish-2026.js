@@ -95,13 +95,10 @@
     observer.observe(el, { childList:true, characterData:true, subtree:true });
   });
 
-  /* Mobile search: center the focused field in the visible viewport, reserve
-     usable space below it for the actual scrollable list, and never refocus
-     programmatically (iOS requires a genuine user gesture to open its keyboard).
-     VisualViewport resize is the keyboard signal; scrolling only remeasures
-     the menu, rather than fighting the user's pan gesture. */
-  let focusTimer = 0;
-  let fitFrame = 0;
+  /* Mobile search: center the field AND its scrollable dropdown within the
+     visual viewport. A temporary end-of-document spacer prevents iOS from
+     clamping the requested scroll to the short page's normal scroll limit.
+     Native input focus/keyboard and normal touch scrolling are preserved. */
   const viewport = window.visualViewport;
   const narrow = () => mobileWidth.matches;
   const openInput = () => panel.querySelector('.h2h-search[aria-expanded="true"]');
@@ -109,66 +106,131 @@
     top: viewport ? viewport.offsetTop : 0,
     height: viewport ? viewport.height : window.innerHeight
   });
+  const spacer = document.createElement('div');
+  spacer.setAttribute('aria-hidden', 'true');
+  spacer.style.cssText = 'display:none;height:0;width:1px;flex:none;pointer-events:none;';
+  document.body.appendChild(spacer);
+  let timer = 0;
+  let generation = 0;
+  let activeInput = null;
+  let userPanning = false;
+  let lastHeight = 0;
 
-  const fitMenu = () => {
-    fitFrame = 0;
-    const input = openInput();
-    if (!narrow() || !input || !panel.classList.contains('active')) return;
+  const stop = () => {
+    clearTimeout(timer);
+    generation++;
+    activeInput = null;
+    userPanning = false;
+    spacer.style.height = '0px';
+    spacer.style.display = 'none';
+  };
+
+  const usable = input => narrow() && panel.classList.contains('active') &&
+    input && input === openInput();
+
+  const reserveSpace = () => {
+    spacer.style.display = 'block';
+    spacer.style.height = Math.ceil(Math.max(
+      document.documentElement.clientHeight, window.innerHeight,
+      viewport ? viewport.height : 0, 480
+    )) + 'px';
+  };
+
+  const measureGroup = input => {
     const list = panel.querySelector('[data-options="' + input.dataset.search + '"]');
-    if (!list) return;
+    if (!list) return null;
     const v = visible();
-    const rect = input.getBoundingClientRect();
-    const available = Math.floor(v.top + v.height - rect.bottom - 18);
-    list.style.setProperty('--h2h-visible-list-height', Math.max(64, Math.min(285, available)) + 'px');
+    const field = input.getBoundingClientRect();
+    // Keep a buffer for iOS's floating keyboard accessory/autofill controls.
+    const bottomBuffer = 60;
+    const topBuffer = 14;
+    const gap = 8;
+    const room = Math.max(64, Math.min(285,
+      Math.floor(v.height - field.height - gap - topBuffer - bottomBuffer)));
+    list.style.setProperty('--h2h-visible-list-height', room + 'px');
+    const dropdown = list.getBoundingClientRect();
+    const groupHeight = Math.max(field.height, dropdown.bottom - field.top);
+    const top = v.top + topBuffer + Math.max(0,
+      (v.height - topBuffer - bottomBuffer - groupHeight) / 2);
+    return {field, top, v};
   };
 
-  const queueFit = () => {
-    if (!fitFrame) fitFrame = requestAnimationFrame(fitMenu);
+  const align = (token, attempt = 0) => {
+    const input = activeInput;
+    if (token !== generation || userPanning || !usable(input)) return;
+    if (document.activeElement !== input) return;
+    reserveSpace();
+    const group = measureGroup(input);
+    if (!group) return;
+    const delta = group.field.top - group.top;
+    if (Math.abs(delta) > 6) {
+      const scroller = document.scrollingElement || document.documentElement;
+      const current = window.scrollY || scroller.scrollTop || 0;
+      const target = Math.max(0, current + delta);
+      // Numeric scrollTo is supported by older iOS WebKit too.
+      window.scrollTo(window.scrollX || 0, target);
+    }
+    // WebKit can finish keyboard panning after our first scroll. Retry only
+    // during the initial settling window, never during a user's list gesture.
+    if (attempt < 4) {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => align(token, attempt + 1),
+        [100, 180, 260, 400][attempt]);
+    }
   };
 
-  const centerSearch = () => {
-    const input = openInput();
-    if (!narrow() || !input || document.activeElement !== input || !panel.classList.contains('active')) return;
-    const v = visible();
-    const rect = input.getBoundingClientRect();
-    // Slightly above center so the keyboard and at least several team rows
-    // can coexist; no change to horizontal position or browser zoom.
-    const delta = rect.top + rect.height / 2 - (v.top + v.height * .31);
-    if (Math.abs(delta) > 10) window.scrollBy({ top:delta, left:0, behavior:'instant' });
-    queueFit();
+  const schedule = (delay = 0) => {
+    clearTimeout(timer);
+    const token = ++generation;
+    timer = window.setTimeout(() => align(token), delay);
   };
 
-  const scheduleCenter = (delay = 100) => {
-    clearTimeout(focusTimer);
-    focusTimer = window.setTimeout(centerSearch, delay);
-    queueFit();
+  const begin = input => {
+    if (!usable(input)) return;
+    activeInput = input;
+    userPanning = false;
+    lastHeight = visible().height;
+    reserveSpace();
+    measureGroup(input);
+    schedule(80);
   };
 
   panel.querySelectorAll('.h2h-search').forEach(input => {
-    input.addEventListener('focus', () => {
-      if (narrow()) scheduleCenter(380);
-    });
-    input.addEventListener('click', () => {
-      if (narrow()) scheduleCenter(380);
-    });
-    input.addEventListener('input', queueFit);
-    input.addEventListener('blur', () => {
-      clearTimeout(focusTimer);
-      queueFit();
+    input.addEventListener('focus', () => begin(input));
+    input.addEventListener('click', () => begin(input));
+    input.addEventListener('input', () => {
+      if (usable(input)) measureGroup(input);
     });
   });
 
-  const onViewportResize = () => {
-    if (!narrow() || !openInput()) return;
-    queueFit();
-    // Keyboard appearance can produce several resize events. Recenter once
-    // they settle, rather than repeatedly moving the page mid-gesture.
-    if (document.activeElement === openInput()) scheduleCenter(120);
+  // Don't fight a finger scrolling the list or page. Do not cancel the gesture
+  // or blur the native input; option selection remains a completed tap.
+  panel.addEventListener('touchstart', event => {
+    if (activeInput && !event.target.closest('.h2h-search')) {
+      userPanning = true;
+      clearTimeout(timer);
+      generation++;
+    }
+  }, {passive:true});
+
+  const viewportChanged = () => {
+    if (!usable(activeInput)) return;
+    const height = visible().height;
+    measureGroup(activeInput);
+    if (Math.abs(height - lastHeight) > 12) {
+      lastHeight = height;
+      if (!userPanning && document.activeElement === activeInput) schedule(140);
+    }
   };
-  if (viewport) {
-    viewport.addEventListener('resize', onViewportResize);
-    viewport.addEventListener('scroll', queueFit, {passive:true});
-  }
-  window.addEventListener('resize', onViewportResize, {passive:true});
-  window.addEventListener('scroll', queueFit, {passive:true});
+  if (viewport) viewport.addEventListener('resize', viewportChanged);
+  window.addEventListener('resize', viewportChanged, {passive:true});
+
+  // Core H2H closes the menu on selection, Escape, or an outside tap.
+  // Restore ordinary document height as soon as that happens or the tab hides.
+  const watch = new MutationObserver(() => {
+    if (!narrow() || !panel.classList.contains('active') || !openInput()) stop();
+    else if (openInput() !== activeInput && document.activeElement === openInput()) begin(openInput());
+  });
+  watch.observe(panel, {subtree:true, attributes:true, attributeFilter:['aria-expanded']});
+  watch.observe(panel, {attributes:true, attributeFilter:['class']});
 })();
