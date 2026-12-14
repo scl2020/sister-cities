@@ -95,10 +95,8 @@
     observer.observe(el, { childList:true, characterData:true, subtree:true });
   });
 
-  /* Mobile search: center the field AND its scrollable dropdown within the
-     visual viewport. A temporary end-of-document spacer prevents iOS from
-     clamping the requested scroll to the short page's normal scroll limit.
-     Native input focus/keyboard and normal touch scrolling are preserved. */
+  /* Mobile search: one alignment per open menu, after keyboard geometry
+     settles. Never chase WebKit's native scrolling with repeated corrections. */
   const viewport = window.visualViewport;
   const narrow = () => mobileWidth.matches;
   const openInput = () => panel.querySelector('.h2h-search[aria-expanded="true"]');
@@ -108,43 +106,30 @@
   });
   const spacer = document.createElement('div');
   spacer.setAttribute('aria-hidden', 'true');
-  spacer.style.cssText = 'display:none;height:0;width:1px;flex:none;pointer-events:none;';
+  spacer.style.cssText = 'display:none;height:0;width:1px;flex:none;pointer-events:none;overflow-anchor:none;';
   document.body.appendChild(spacer);
   let timer = 0;
-  let generation = 0;
   let activeInput = null;
-  let userPanning = false;
-  let lastHeight = 0;
+  let aligned = false;
 
   const stop = () => {
     clearTimeout(timer);
-    generation++;
+    timer = 0;
     activeInput = null;
-    userPanning = false;
-    spacer.style.height = '0px';
+    aligned = false;
     spacer.style.display = 'none';
+    spacer.style.height = '0px';
   };
 
   const usable = input => narrow() && panel.classList.contains('active') &&
     input && input === openInput();
-
-  const reserveSpace = () => {
-    spacer.style.display = 'block';
-    spacer.style.height = Math.ceil(Math.max(
-      document.documentElement.clientHeight, window.innerHeight,
-      viewport ? viewport.height : 0, 480
-    )) + 'px';
-  };
 
   const measureGroup = input => {
     const list = panel.querySelector('[data-options="' + input.dataset.search + '"]');
     if (!list) return null;
     const v = visible();
     const field = input.getBoundingClientRect();
-    // Keep a buffer for iOS's floating keyboard accessory/autofill controls.
-    const bottomBuffer = 60;
-    const topBuffer = 14;
-    const gap = 8;
+    const bottomBuffer = 60, topBuffer = 14, gap = 8;
     const room = Math.max(64, Math.min(285,
       Math.floor(v.height - field.height - gap - topBuffer - bottomBuffer)));
     list.style.setProperty('--h2h-visible-list-height', room + 'px');
@@ -152,47 +137,43 @@
     const groupHeight = Math.max(field.height, dropdown.bottom - field.top);
     const top = v.top + topBuffer + Math.max(0,
       (v.height - topBuffer - bottomBuffer - groupHeight) / 2);
-    return {field, top, v};
+    return {field, top};
   };
 
-  const align = (token, attempt = 0) => {
-    const input = activeInput;
-    if (token !== generation || userPanning || !usable(input)) return;
-    if (document.activeElement !== input) return;
-    reserveSpace();
-    const group = measureGroup(input);
+  const alignOnce = () => {
+    timer = 0;
+    if (aligned || !usable(activeInput) || document.activeElement !== activeInput) return;
+    // Lock before scrolling: viewport events from this movement cannot rearm it.
+    aligned = true;
+    const group = measureGroup(activeInput);
     if (!group) return;
     const delta = group.field.top - group.top;
-    if (Math.abs(delta) > 6) {
+    if (Math.abs(delta) > 8) {
       const scroller = document.scrollingElement || document.documentElement;
       const current = window.scrollY || scroller.scrollTop || 0;
-      const target = Math.max(0, current + delta);
-      // Numeric scrollTo is supported by older iOS WebKit too.
-      window.scrollTo(window.scrollX || 0, target);
-    }
-    // WebKit can finish keyboard panning after our first scroll. Retry only
-    // during the initial settling window, never during a user's list gesture.
-    if (attempt < 4) {
-      clearTimeout(timer);
-      timer = window.setTimeout(() => align(token, attempt + 1),
-        [100, 180, 260, 400][attempt]);
+      window.scrollTo({top:Math.max(0,current + delta),left:window.scrollX || 0,
+        behavior:'instant'});
     }
   };
 
-  const schedule = (delay = 0) => {
+  const schedule = (delay) => {
+    if (aligned || !usable(activeInput)) return;
     clearTimeout(timer);
-    const token = ++generation;
-    timer = window.setTimeout(() => align(token), delay);
+    timer = window.setTimeout(alignOnce, delay);
   };
 
   const begin = input => {
-    if (!usable(input)) return;
+    // Focus and click commonly fire together on iOS. Treat them as one opening.
+    if (!usable(input) || activeInput === input) return;
+    clearTimeout(timer);
     activeInput = input;
-    userPanning = false;
-    lastHeight = visible().height;
-    reserveSpace();
+    aligned = false;
+    // Reserve scroll room once, not on each keyboard resize or alignment.
+    spacer.style.height = Math.ceil(Math.max(document.documentElement.clientHeight,
+      window.innerHeight, viewport ? viewport.height : 0, 480)) + 'px';
+    spacer.style.display = 'block';
     measureGroup(input);
-    schedule(80);
+    schedule(650);
   };
 
   panel.querySelectorAll('.h2h-search').forEach(input => {
@@ -203,33 +184,28 @@
     });
   });
 
-  // Don't fight a finger scrolling the list or page. Do not cancel the gesture
-  // or blur the native input; option selection remains a completed tap.
+  // A user gesture takes priority over any pending automatic scroll.
   panel.addEventListener('touchstart', event => {
     if (activeInput && !event.target.closest('.h2h-search')) {
-      userPanning = true;
       clearTimeout(timer);
-      generation++;
+      timer = 0;
+      aligned = true;
     }
   }, {passive:true});
 
   const viewportChanged = () => {
     if (!usable(activeInput)) return;
-    const height = visible().height;
     measureGroup(activeInput);
-    if (Math.abs(height - lastHeight) > 12) {
-      lastHeight = height;
-      if (!userPanning && document.activeElement === activeInput) schedule(140);
-    }
+    // Debounce keyboard animation; after the single scroll, only resize the list.
+    if (!aligned && document.activeElement === activeInput) schedule(400);
   };
   if (viewport) viewport.addEventListener('resize', viewportChanged);
   window.addEventListener('resize', viewportChanged, {passive:true});
 
-  // Core H2H closes the menu on selection, Escape, or an outside tap.
-  // Restore ordinary document height as soon as that happens or the tab hides.
   const watch = new MutationObserver(() => {
-    if (!narrow() || !panel.classList.contains('active') || !openInput()) stop();
-    else if (openInput() !== activeInput && document.activeElement === openInput()) begin(openInput());
+    if (!narrow() || !panel.classList.contains('active') || !openInput()) {
+      if (activeInput) stop();
+    } else if (openInput() !== activeInput && document.activeElement === openInput()) begin(openInput());
   });
   watch.observe(panel, {subtree:true, attributes:true, attributeFilter:['aria-expanded']});
   watch.observe(panel, {attributes:true, attributeFilter:['class']});
