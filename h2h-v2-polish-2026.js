@@ -8,16 +8,7 @@
   if (!panel) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const mobilePortrait = window.matchMedia('(max-width: 720px) and (orientation: portrait)');
   const mobileWidth = window.matchMedia('(max-width: 720px)');
-  const root = document.documentElement;
-
-  const isMobileFocusContext = () => {
-    // Chrome on iPhone can briefly stop matching the portrait media query while
-    // its keyboard is open. The CriOS class is added by the dedicated layout guard,
-    // so keep the same mobile-focus behavior active there based on width alone.
-    return mobilePortrait.matches || (root.classList.contains('scl-crios') && mobileWidth.matches);
-  };
 
   /* Remove the old explanatory note from the accessibility tree as well as visually. */
   const note = panel.querySelector('[data-note]');
@@ -104,41 +95,80 @@
     observer.observe(el, { childList:true, characterData:true, subtree:true });
   });
 
-  /* Mobile focus handling:
-     Perform one centering pass after the software keyboard settles. Chrome on
-     iPhone is allowed through the width-based CriOS guard even if WebKit briefly
-     reports a non-portrait orientation while the keyboard is visible. */
+  /* Mobile search: center the focused field in the visible viewport, reserve
+     usable space below it for the actual scrollable list, and never refocus
+     programmatically (iOS requires a genuine user gesture to open its keyboard).
+     VisualViewport resize is the keyboard signal; scrolling only remeasures
+     the menu, rather than fighting the user's pan gesture. */
   let focusTimer = 0;
+  let fitFrame = 0;
+  const viewport = window.visualViewport;
+  const narrow = () => mobileWidth.matches;
+  const openInput = () => panel.querySelector('.h2h-search[aria-expanded="true"]');
+  const visible = () => ({
+    top: viewport ? viewport.offsetTop : 0,
+    height: viewport ? viewport.height : window.innerHeight
+  });
 
-  const centerSearchOnce = input => {
-    if (!isMobileFocusContext() || document.activeElement !== input) return;
-
+  const fitMenu = () => {
+    fitFrame = 0;
+    const input = openInput();
+    if (!narrow() || !input || !panel.classList.contains('active')) return;
+    const list = panel.querySelector('[data-options="' + input.dataset.search + '"]');
+    if (!list) return;
+    const v = visible();
     const rect = input.getBoundingClientRect();
-    const viewport = window.visualViewport;
-    const visibleTop = viewport ? viewport.offsetTop : 0;
-    const visibleHeight = viewport ? viewport.height : window.innerHeight;
-    const desiredCenter = visibleTop + (visibleHeight / 2);
-    const actualCenter = rect.top + (rect.height / 2);
-    const delta = actualCenter - desiredCenter;
+    const available = Math.floor(v.top + v.height - rect.bottom - 18);
+    list.style.setProperty('--h2h-visible-list-height', Math.max(64, Math.min(285, available)) + 'px');
+  };
 
-    if (Math.abs(delta) > 10) {
-      window.scrollBy({
-        top:delta,
-        left:0,
-        behavior: root.classList.contains('scl-crios') ? 'smooth' : 'auto'
-      });
-    }
+  const queueFit = () => {
+    if (!fitFrame) fitFrame = requestAnimationFrame(fitMenu);
+  };
+
+  const centerSearch = () => {
+    const input = openInput();
+    if (!narrow() || !input || document.activeElement !== input || !panel.classList.contains('active')) return;
+    const v = visible();
+    const rect = input.getBoundingClientRect();
+    // Slightly above center so the keyboard and at least several team rows
+    // can coexist; no change to horizontal position or browser zoom.
+    const delta = rect.top + rect.height / 2 - (v.top + v.height * .31);
+    if (Math.abs(delta) > 10) window.scrollBy({ top:delta, left:0, behavior:'instant' });
+    queueFit();
+  };
+
+  const scheduleCenter = (delay = 100) => {
+    clearTimeout(focusTimer);
+    focusTimer = window.setTimeout(centerSearch, delay);
+    queueFit();
   };
 
   panel.querySelectorAll('.h2h-search').forEach(input => {
     input.addEventListener('focus', () => {
-      if (!isMobileFocusContext()) return;
-      clearTimeout(focusTimer);
-      focusTimer = window.setTimeout(() => centerSearchOnce(input), 420);
+      if (narrow()) scheduleCenter(380);
     });
-
+    input.addEventListener('click', () => {
+      if (narrow()) scheduleCenter(380);
+    });
+    input.addEventListener('input', queueFit);
     input.addEventListener('blur', () => {
       clearTimeout(focusTimer);
+      queueFit();
     });
   });
+
+  const onViewportResize = () => {
+    if (!narrow() || !openInput()) return;
+    queueFit();
+    // Keyboard appearance can produce several resize events. Recenter once
+    // they settle, rather than repeatedly moving the page mid-gesture.
+    if (document.activeElement === openInput()) scheduleCenter(120);
+  };
+  if (viewport) {
+    viewport.addEventListener('resize', onViewportResize);
+    viewport.addEventListener('scroll', queueFit, {passive:true});
+  }
+  window.addEventListener('resize', onViewportResize, {passive:true});
+  window.addEventListener('scroll', queueFit, {passive:true});
 })();

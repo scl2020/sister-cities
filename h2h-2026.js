@@ -153,6 +153,7 @@
   function renderOptions(side, query = "") {
     const optionsEl = panel.querySelector(`[data-options="${side}"]`);
     const input = panel.querySelector(`[data-search="${side}"]`);
+    if (state.openSide && state.openSide !== side) closeOptions(state.openSide);
     const options = optionsFor(side, query);
 
     state.activeIndex = options.length ? 0 : -1;
@@ -186,6 +187,8 @@
     }
 
     optionsEl.classList.add("is-open");
+    input.closest(".h2h-picker").classList.add("is-menu-open");
+    optionsEl.scrollTop = 0;
     input.setAttribute("aria-expanded", "true");
     state.openSide = side;
   }
@@ -195,9 +198,11 @@
     const input = panel.querySelector(`[data-search="${side}"]`);
     if (!optionsEl || !input) return;
     optionsEl.classList.remove("is-open");
+    input.closest(".h2h-picker").classList.remove("is-menu-open");
+    optionsEl.style.removeProperty("--h2h-visible-list-height");
     input.setAttribute("aria-expanded", "false");
     if (state.openSide === side) state.openSide = null;
-    state.activeIndex = -1;
+    if (!state.openSide) state.activeIndex = -1;
   }
 
   function getWins(teamId, opponentId) {
@@ -277,19 +282,26 @@
     updateTeamPresentation(side);
     closeOptions(side);
     updateComparison();
+    const input = panel.querySelector(`[data-search="${side}"]`);
+    if (window.matchMedia("(pointer:coarse)").matches) input.blur();
   }
 
   function moveActive(side, delta) {
     const input = panel.querySelector(`[data-search="${side}"]`);
     const optionsEl = panel.querySelector(`[data-options="${side}"]`);
-    const options = optionsFor(side, input.value);
+    const options = optionsEl.querySelectorAll(".h2h-option");
     if (!options.length) return;
 
     state.activeIndex = (state.activeIndex + delta + options.length) % options.length;
 
     optionsEl.querySelectorAll(".h2h-option").forEach((el, index) => {
       el.classList.toggle("is-active", index === state.activeIndex);
-      if (index === state.activeIndex) el.scrollIntoView({ block: "nearest" });
+      if (index === state.activeIndex) {
+        const row = el.getBoundingClientRect();
+        const list = optionsEl.getBoundingClientRect();
+        if (row.top < list.top) optionsEl.scrollTop -= list.top - row.top;
+        else if (row.bottom > list.bottom) optionsEl.scrollTop += row.bottom - list.bottom;
+      }
     });
   }
 
@@ -297,8 +309,13 @@
     const side = input.dataset.search;
 
     input.addEventListener("focus", () => {
-      input.select();
+      input.value = "";
       renderOptions(side, "");
+    });
+
+    // An already-focused field must also reopen on a fresh tap.
+    input.addEventListener("click", () => {
+      if (state.openSide !== side) renderOptions(side, input.value);
     });
 
     input.addEventListener("input", () => {
@@ -317,8 +334,8 @@
       } else if (event.key === "Enter") {
         if (state.openSide !== side) return;
         event.preventDefault();
-        const options = optionsFor(side, input.value);
-        const teamId = options[state.activeIndex] || options[0];
+        const options = panel.querySelectorAll(`[data-options="${side}"] .h2h-option`);
+        const teamId = (options[state.activeIndex] || options[0])?.dataset.optionTeam;
         if (teamId) selectTeam(side, teamId);
       } else if (event.key === "Escape") {
         closeOptions(side);
@@ -329,6 +346,10 @@
 
   // Select only after a completed tap/click. Using pointerdown here made mobile
   // scrolling impossible because the first finger contact selected a team.
+  // Preserve input focus on mouse clicks; never cancel touch/pointerdown or pan.
+  panel.addEventListener("mousedown", event => {
+    if (event.target.closest("[data-option-team]")) event.preventDefault();
+  });
   panel.addEventListener("click", event => {
     const option = event.target.closest("[data-option-team]");
     if (!option) return;

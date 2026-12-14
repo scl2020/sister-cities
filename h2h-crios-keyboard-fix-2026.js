@@ -1,13 +1,9 @@
-// =====================
-// SISTER CITIES H2H — CHROME iOS ORIENTATION GUARD
-// Chrome on iPhone can temporarily stop matching portrait-only media queries
-// while the keyboard is open. We only tag CriOS so CSS can keep the approved
-// mobile H2H geometry. No scrolling, viewport manipulation, or focus movement.
-// =====================
-
-(function initCriOSH2HKeyboardFix(){
+// Preserve the approved narrow-screen geometry across iOS WebKit browsers
+// (including Chrome and in-app Safari), even during keyboard orientation changes.
+// Keep the legacy scl-crios class name so existing scoped CSS remains compatible.
+(function initIOSH2HKeyboardFix(){
   const ua = navigator.userAgent || '';
-  const isCriOS = /CriOS/i.test(ua) && /iPhone|iPad|iPod/i.test(ua);
-  if (!isCriOS) return;
-  document.documentElement.classList.add('scl-crios');
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS) document.documentElement.classList.add('scl-crios');
 })();
