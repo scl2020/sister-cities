@@ -87,7 +87,7 @@ body{
   margin-top: 0;
 }
 
-.season-year-button,
+:is(.season-year-button, .playoffs-year-button),
 .season-subtab{
   font-family: "Barlow Condensed", Inter, sans-serif;
   font-size: 16px;
@@ -97,7 +97,7 @@ body{
   border-color: var(--border);
 }
 
-.season-year-button.active,
+:is(.season-year-button, .playoffs-year-button).active,
 .season-subtab.active{
   border-color: rgba(177,138,0,.42);
   background: rgba(177,138,0,.10);
@@ -286,7 +286,7 @@ body{
     border-radius: 10px;
   }
 
-  .season-year-button{
+  :is(.season-year-button, .playoffs-year-button){
     min-width: 67px;
     padding: 8px 10px;
     font-size: 13px;

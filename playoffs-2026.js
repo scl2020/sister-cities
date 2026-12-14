@@ -1,3 +1,39 @@
+/* Independent postseason year navigation. All seven panels are intentionally empty. */
+(function initPlayoffsYears(){
+  "use strict";
+  const root = document.getElementById('tab-playoffs');
+  if(!root) return;
+  const tabs = Array.from(root.querySelectorAll('[data-playoffs-year]'));
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+  if(!tabs.length || panels.some(panel => !panel)) return;
+  function select(index, focus = false){
+    tabs.forEach((tab,i) => {
+      const active = i === index;
+      tab.classList.toggle('active',active);
+      tab.setAttribute('aria-selected',String(active));
+      tab.tabIndex = active ? 0 : -1;
+      panels[i].hidden = !active;
+    });
+    if(focus) tabs[index].focus();
+  }
+  tabs.forEach((tab,i) => {
+    tab.addEventListener('click',() => select(i));
+    tab.addEventListener('keydown',event => {
+      let next;
+      switch(event.key){
+        case 'ArrowRight': next = (i+1)%tabs.length; break;
+        case 'ArrowLeft': next = (i+tabs.length-1)%tabs.length; break;
+        case 'Home': next = 0; break;
+        case 'End': next = tabs.length-1; break;
+        default: return;
+      }
+      event.preventDefault();
+      select(next,true);
+    });
+  });
+  select(0);
+})();
+
 /* SCL playoff launch: presentation only. No postseason data or result logic. */
 (function initPlayoffsLaunch(){
   "use strict";

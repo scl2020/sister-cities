@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261214playoffyears" />
   <link rel="stylesheet" href="./mobile-portrait-2026.css" />
   <link rel="stylesheet" href="./all-time-records-2026.css" />
   <link rel="stylesheet" href="./invincibles-logo-fit.css" />
@@ -95,7 +95,7 @@
     }
   </style>
   <link rel="stylesheet" href="./franchise-modal-2026.css?v=20260826d" />
-  <link rel="stylesheet" href="./concept-c-2026.css?v=20260819" />
+  <link rel="stylesheet" href="./concept-c-2026.css?v=20261214playoffyears" />
   <link rel="stylesheet" href="./season-stats-2026.css?v=20260820" />
   <link rel="stylesheet" href="./h2h-2026.css?v=20260820" />
   <link rel="stylesheet" href="./h2h-refine-2026.css?v=20260914a" />
@@ -222,14 +222,33 @@
   <!-- H2H TAB -->
   <section id="tab-h2h" class="tabpanel"></section>
 
-  <!-- PLAYOFFS TAB — content reserved for the upcoming postseason build -->
+  <!-- PLAYOFFS TAB — year navigation; brackets reserved for later -->
   <section id="tab-playoffs" class="tabpanel">
+    <div class="season-controls card">
+      <div class="season-years" role="tablist" aria-label="Playoff year">
+        <button type="button" id="playoffs-year-2026" class="playoffs-year-button active" role="tab" aria-selected="true" aria-controls="playoffs-panel-2026" tabindex="0" data-playoffs-year="2026">2026</button>
+        <button type="button" id="playoffs-year-2025" class="playoffs-year-button" role="tab" aria-selected="false" aria-controls="playoffs-panel-2025" tabindex="-1" data-playoffs-year="2025">2025</button>
+        <button type="button" id="playoffs-year-2024" class="playoffs-year-button" role="tab" aria-selected="false" aria-controls="playoffs-panel-2024" tabindex="-1" data-playoffs-year="2024">2024</button>
+        <button type="button" id="playoffs-year-2023" class="playoffs-year-button" role="tab" aria-selected="false" aria-controls="playoffs-panel-2023" tabindex="-1" data-playoffs-year="2023">2023</button>
+        <button type="button" id="playoffs-year-2022" class="playoffs-year-button" role="tab" aria-selected="false" aria-controls="playoffs-panel-2022" tabindex="-1" data-playoffs-year="2022">2022</button>
+        <button type="button" id="playoffs-year-2021" class="playoffs-year-button" role="tab" aria-selected="false" aria-controls="playoffs-panel-2021" tabindex="-1" data-playoffs-year="2021">2021</button>
+        <button type="button" id="playoffs-year-2020" class="playoffs-year-button" role="tab" aria-selected="false" aria-controls="playoffs-panel-2020" tabindex="-1" data-playoffs-year="2020">2020</button>
+      </div>
+    </div>
     <div class="scl-playoffs-shell">
       <div class="scl-playoffs-brand">
         <img class="scl-playoffs-wordmark" src="./assets/scl-wordmark.svg?v=20261208a" alt="SCL">
         <div class="scl-playoffs-lockup"><span class="scl-playoffs-title">PLAYOFFS</span></div>
       </div>
-      <div id="scl-playoffs-content"></div>
+      <div id="scl-playoffs-content">
+        <div id="playoffs-panel-2026" role="tabpanel" aria-labelledby="playoffs-year-2026"></div>
+        <div id="playoffs-panel-2025" role="tabpanel" aria-labelledby="playoffs-year-2025" hidden></div>
+        <div id="playoffs-panel-2024" role="tabpanel" aria-labelledby="playoffs-year-2024" hidden></div>
+        <div id="playoffs-panel-2023" role="tabpanel" aria-labelledby="playoffs-year-2023" hidden></div>
+        <div id="playoffs-panel-2022" role="tabpanel" aria-labelledby="playoffs-year-2022" hidden></div>
+        <div id="playoffs-panel-2021" role="tabpanel" aria-labelledby="playoffs-year-2021" hidden></div>
+        <div id="playoffs-panel-2020" role="tabpanel" aria-labelledby="playoffs-year-2020" hidden></div>
+      </div>
     </div>
   </section>
 
@@ -282,6 +301,6 @@
 <script src="./champion-trophy-3d.js?v=20260903f"></script>
 <script src="./season-schedule-modal-2026.js?v=20260915w1"></script>
 <script src="./winner-celebration-2026.js?v=20261208c"></script>
-<script src="./playoffs-2026.js?v=20261214artdirection"></script>
+<script src="./playoffs-2026.js?v=20261214playoffyears"></script>
 </body>
 </html>

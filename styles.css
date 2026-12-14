@@ -125,7 +125,7 @@ body{
 /* Seasons */
 .season-controls{margin: 16px 0 12px}
 .season-years{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
-.season-year-button{
+:is(.season-year-button, .playoffs-year-button){
   border: 1px solid var(--border);
   background: rgba(0,0,0,0.03);
   color: var(--text);
@@ -135,7 +135,7 @@ body{
   font-weight:800;
   min-width: 80px;
 }
-.season-year-button.active{
+:is(.season-year-button, .playoffs-year-button).active{
   border-color: rgba(177,138,0,0.45);
   background: rgba(177,138,0,0.12);
 }
