@@ -92,3 +92,19 @@
   #tab-playoffs .scl-bracket-pill .logo-dot { flex-basis:20px; width:20px; height:20px; }
   #tab-playoffs .scl-bracket-team { padding-inline:3px; }
 }
+
+/* Champion crest: centered below the existing gold championship caption. */
+#tab-playoffs .scl-bracket-champion-crest {
+  display:flex; justify-content:center; align-items:center; margin:8px auto 0;
+}
+#tab-playoffs .scl-bracket-champion-logo-frame {
+  display:block; width:54px; height:54px; border-radius:50%; overflow:hidden; flex:0 0 auto;
+}
+#tab-playoffs .scl-bracket-champion-logo-frame img {
+  display:block; width:100%; height:100%; object-fit:contain; border-radius:50%;
+}
+@media(max-width:720px) {
+  #tab-playoffs .scl-bracket-champion-logo-frame { width:44px; height:44px; }
+  #tab-playoffs .scl-bracket-champion-crest { margin-top:6px; }
+  #tab-playoffs #playoffs-panel-2025:not([hidden]) .scl-bracket-champion-crest { margin-bottom:0; }
+}
