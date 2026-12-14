@@ -1,0 +1,50 @@
+/* Shared H2H / Playoffs top alignment. Preserve the approved brand dimensions.
+   This layer is loaded last so iOS Chrome and other mobile browsers agree. */
+#tab-h2h .h2h-shell,
+html.scl-crios #tab-h2h .h2h-shell,
+#tab-playoffs .scl-playoffs-shell,
+html.scl-crios #tab-playoffs .scl-playoffs-shell {
+  padding-top:18px;
+}
+
+/* Playoffs only: reduce empty vertical space and compact the year pills.
+   Keep the existing blue shell, selected gold state and ladder row sizes. */
+#tab-playoffs .scl-playoffs-brand,
+html.scl-crios #tab-playoffs .scl-playoffs-brand {
+  margin-bottom:12px;
+}
+#tab-playoffs .scl-playoffs-years {
+  gap:6px;
+  margin:0 0 12px;
+}
+#tab-playoffs .playoffs-year-button {
+  min-width:64px;
+  min-height:36px;
+  padding:6px 10px;
+  font-size:14px;
+  line-height:1.15;
+}
+#tab-playoffs .scl-ladder-title { margin-bottom:10px; }
+
+@media(max-width:720px) {
+  #tab-h2h .h2h-shell,
+  html.scl-crios #tab-h2h .h2h-shell,
+  #tab-playoffs .scl-playoffs-shell,
+  html.scl-crios #tab-playoffs .scl-playoffs-shell {
+    padding-top:8px;
+  }
+  #tab-playoffs .scl-playoffs-brand,
+  html.scl-crios #tab-playoffs .scl-playoffs-brand {
+    margin-bottom:10px;
+  }
+  #tab-playoffs .scl-playoffs-years {
+    gap:4px;
+    margin-bottom:10px;
+  }
+  #tab-playoffs .playoffs-year-button {
+    min-width:44px;
+    min-height:36px;
+    padding:5px 5px;
+    font-size:12px;
+  }
+}
