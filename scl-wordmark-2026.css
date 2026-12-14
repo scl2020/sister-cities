@@ -2,19 +2,26 @@
 .header .brand-title { display:flex; align-items:center; }
 .header .scl-lettermark { display:block; width:98px; height:auto; max-width:100%; }
 
-/* One continuous SCL-blue H2H stage. The other tabs retain their light theme. */
-main.container.page:has(> #tab-h2h.active) {
-  max-width:none;
+/* Continuous blue stage, precisely aligned with the original inset masthead.
+   Original shell side padding + border: 35px desktop, 23px tablet, 11px phone.
+   The main page keeps its normal light gutters and maximum width. */
+#tab-h2h.active {
+  margin-inline:35px;
   background:#003b70;
+  color:#fff;
   border-bottom:2px solid #c52228;
+  border-radius:8px;
   min-height:70vh;
   min-height:70svh;
 }
-#tab-h2h.active {
-  max-width:1044px;
-  margin-inline:auto;
-  background:#003b70;
-  color:#fff;
+@media(max-width:980px){
+  #tab-h2h.active { margin-inline:23px; }
+}
+@media(max-width:720px) and (orientation:portrait){
+  #tab-h2h.active { margin-inline:11px; }
+}
+@media(max-width:720px){
+  html.scl-crios #tab-h2h.active { margin-inline:11px; }
 }
 #tab-h2h .h2h-brand {
   box-sizing:border-box;
@@ -34,7 +41,8 @@ main.container.page:has(> #tab-h2h.active) {
 #tab-h2h .h2h-shell,
 html.scl-crios #tab-h2h .h2h-shell {
   background:transparent;
-  border-color:transparent;
+  border:0;
+  padding-inline:0;
   box-shadow:none;
   border-radius:0;
   color:#fff;
