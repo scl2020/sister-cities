@@ -2,24 +2,14 @@
 .header .brand-title { display:flex; align-items:center; }
 .header .scl-lettermark { display:block; width:98px; height:auto; max-width:100%; }
 
-/* Extend the original banner straight down inside the original white card.
-   The shell padding is unchanged; the background's sides and top match the
-   original header's border box exactly. Keep the bottom accent on the panel. */
-#tab-h2h .h2h-shell {
+/* Fill the original rounded H2H card completely. Preserve its outer
+   page gutters, existing content padding and keyboard/search behavior. */
+#tab-h2h .h2h-shell,
+html.scl-crios #tab-h2h .h2h-shell {
   isolation:isolate;
-  --scl-stage-top:8px;
-  --scl-stage-side:8px;
-  --scl-stage-bottom:8px;
-}
-#tab-h2h .h2h-shell::before {
-  content:"";
-  position:absolute;
-  inset:var(--scl-stage-top) var(--scl-stage-side) var(--scl-stage-bottom);
   background:#003b70;
+  border-color:#003b70;
   border-bottom:2px solid #c52228;
-  border-radius:8px;
-  z-index:-1;
-  pointer-events:none;
 }
 #tab-h2h .h2h-brand {
   box-sizing:border-box;
@@ -31,15 +21,6 @@
   border:1px solid transparent;
   border-bottom:2px solid transparent;
   border-radius:8px;
-}
-@media(max-width:980px){
-  #tab-h2h .h2h-shell { --scl-stage-side:6px; }
-}
-@media(max-width:720px) and (orientation:portrait){
-  #tab-h2h .h2h-shell { --scl-stage-top:4px; --scl-stage-side:3px; --scl-stage-bottom:4px; }
-}
-@media(max-width:720px){
-  html.scl-crios #tab-h2h .h2h-shell { --scl-stage-top:4px; --scl-stage-side:3px; --scl-stage-bottom:4px; }
 }
 #tab-h2h .h2h-team-name,
 #tab-h2h .h2h-win-number { color:#fff; }
