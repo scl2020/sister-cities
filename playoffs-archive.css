@@ -108,3 +108,9 @@
   #tab-playoffs .scl-bracket-champion-crest { margin-top:6px; }
   #tab-playoffs #playoffs-panel-2025:not([hidden]) .scl-bracket-champion-crest { margin-bottom:0; }
 }
+
+/* Official SCL trophy replaces the emoji, with the same compact inline footprint. */
+#tab-playoffs .scl-bracket-champion .scl-bracket-mini-trophy {
+  display:block; width:18px; height:20px; flex:0 0 18px;
+  object-fit:contain; object-position:center; margin:0;
+}
