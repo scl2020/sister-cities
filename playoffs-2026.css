@@ -100,9 +100,6 @@
 #tab-playoffs .scl-ladder-group {
   --ladder-accent:#7be1ae; --ladder-band:#105044;
 }
-#tab-playoffs .scl-ladder-danger {
-  --ladder-accent:#ffd082; --ladder-band:#514126;
-}
 #tab-playoffs .scl-ladder-out {
   --ladder-accent:#ff9ca7; --ladder-band:#543140;
 }
@@ -152,15 +149,6 @@
 }
 #tab-playoffs .scl-ladder-unit {
   font-size:9px; line-height:1; letter-spacing:.7px; color:#b3cbe0;
-}
-#tab-playoffs .scl-ladder-cut {
-  display:flex; align-items:center; gap:8px; margin:12px 0;
-  color:#f1c77c; font-size:9px; font-weight:600; letter-spacing:1px;
-  text-transform:uppercase; text-align:center;
-}
-#tab-playoffs .scl-ladder-cut::before,
-#tab-playoffs .scl-ladder-cut::after {
-  content:""; flex:1; border-top:1px dashed rgba(241,199,124,.58);
 }
 @media(max-width:720px) {
   #tab-playoffs .scl-ladder-title { font-size:21px; }
