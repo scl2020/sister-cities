@@ -203,3 +203,29 @@ html.scl-playoffs-open, html.scl-playoffs-open body { overflow:hidden; }
 @media(prefers-reduced-motion:reduce) {
   #scl-playoffs-launch.is-playing .scl-playoffs-poster { animation:none; }
 }
+
+/* Stadium floodlights: gentle alternating sweeps behind the foreground artwork.
+   Run only while the announcement is open, independent of its 5s entrance. */
+#scl-playoffs-launch .scl-playoffs-beam {
+  transform-box:view-box;
+}
+#scl-playoffs-launch .scl-playoffs-beam-left { transform-origin:56px 40px; }
+#scl-playoffs-launch .scl-playoffs-beam-right { transform-origin:544px 40px; }
+#scl-playoffs-launch[open] .scl-playoffs-beam-left {
+  animation:scl-playoff-light-left 3.2s ease-in-out infinite alternate;
+}
+#scl-playoffs-launch[open] .scl-playoffs-beam-right {
+  animation:scl-playoff-light-right 3.2s ease-in-out -.45s infinite alternate;
+}
+@keyframes scl-playoff-light-left {
+  from { transform:rotate(-14deg); opacity:.86; }
+  to   { transform:rotate(16deg); opacity:1; }
+}
+@keyframes scl-playoff-light-right {
+  from { transform:rotate(14deg); opacity:.86; }
+  to   { transform:rotate(-16deg); opacity:1; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #scl-playoffs-launch[open] .scl-playoffs-beam-left,
+  #scl-playoffs-launch[open] .scl-playoffs-beam-right { animation:none; }
+}

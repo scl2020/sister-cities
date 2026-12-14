@@ -142,7 +142,11 @@
           <filter id="po-shadow" x="-.35" y="-.35" width="1.7" height="1.7"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000915" flood-opacity=".75"/></filter>
         </defs>
         <rect width="600" height="600" fill="url(#po-bg)"/>
-        <path d="M24 40L230 510H405L88 40Z M576 40L370 510H195L512 40Z" fill="url(#po-beam)"/>
+        <!-- Two independent floodlight beams pivot at their fixed upper-corner sources. -->
+        <g aria-hidden="true" fill="url(#po-beam)">
+          <path class="scl-playoffs-beam scl-playoffs-beam-left" d="M24 40L230 510H405L88 40Z"/>
+          <path class="scl-playoffs-beam scl-playoffs-beam-right" d="M576 40L370 510H195L512 40Z"/>
+        </g>
         <ellipse cx="300" cy="349" rx="154" ry="213" fill="url(#po-gold)"/>
         <g fill="none" stroke="#b5d8f6" opacity=".11">
           <circle cx="300" cy="350" r="175"/><circle cx="300" cy="350" r="160" stroke-dasharray="2 9"/>
