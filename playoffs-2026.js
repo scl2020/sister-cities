@@ -7,7 +7,17 @@
   const left = ['maleksexcornflex','sixowls','snorlax'];
   const right = ['drhtown','angolarookie','daddytate'];
   const escape = value => String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const logo = id => '<img class="scl-playoffs-team-logo" src="'+escape(TEAMS[id].logo)+'" alt="'+escape(TEAMS[id].name)+'">';
+  // Fixed viewBox coordinates, isolated from the site's global HTML image rules.
+  // Circular badges use individual clip paths; free-form crests stay unframed.
+  const teamArt = (id, x, y) => {
+    const circular = !['maleksexcornflex','snorlax'].includes(id);
+    const size = id === 'daddytate' ? 100 : id === 'drhtown' ? 94 : circular ? 92 : 112;
+    const height = circular ? size : 98;
+    const clip = circular ? ' clip-path="url(#playoff-clip-'+id+')"' : '';
+    return '<g><title>'+escape(TEAMS[id].name)+'</title>'+
+      (circular ? '<defs><clipPath id="playoff-clip-'+id+'"><circle cx="'+x+'" cy="'+y+'" r="44"/></clipPath></defs>' : '')+
+      '<image href="'+escape(TEAMS[id].logo)+'" x="'+(x-size/2)+'" y="'+(y-height/2)+'" width="'+size+'" height="'+height+'" preserveAspectRatio="xMidYMid '+(circular?'slice':'meet')+'"'+clip+'/></g>';
+  };
   const trophy = typeof TROPHY_SRC === 'string' ? TROPHY_SRC : './assets/trophy.png';
   const dialog = document.createElement('dialog');
   if(typeof dialog.showModal !== 'function') return;
@@ -16,39 +26,49 @@
   dialog.innerHTML = `
     <button type="button" class="scl-playoffs-close" aria-label="Close playoffs announcement" autofocus>×</button>
     <section class="scl-playoffs-poster">
-      <svg class="scl-playoffs-art" viewBox="0 0 600 600" aria-hidden="true">
+      <svg class="scl-playoffs-art" viewBox="0 0 600 600" role="img" aria-labelledby="scl-playoffs-art-title scl-playoffs-art-desc">
+        <title id="scl-playoffs-art-title">2026 SCL playoffs are here</title>
+        <desc id="scl-playoffs-art-desc">League crest above the title. SCL trophy centered between Invincibles, 6ixOwls, Snorlax on the left and Dr. H-Town, Angola Rookie, Spidey on the right.</desc>
         <defs>
-          <linearGradient id="scl-playoffs-beam" x1="0" y1="0" x2="0" y2="1">
-            <stop stop-color="#cae6ff" stop-opacity=".32"/><stop offset="1" stop-color="#cae6ff" stop-opacity="0"/>
-          </linearGradient>
-          <radialGradient id="scl-playoffs-light">
-            <stop stop-color="#e4f2ff" stop-opacity=".8"/><stop offset="1" stop-color="#7ec8ff" stop-opacity="0"/>
+          <radialGradient id="po-bg" cx=".5" cy=".54" r=".69">
+            <stop stop-color="#165686"/><stop offset=".45" stop-color="#003b70"/><stop offset="1" stop-color="#050d1b"/>
           </radialGradient>
-          <linearGradient id="scl-playoffs-metal">
-            <stop stop-color="#476783"/><stop offset=".5" stop-color="#d6e5f6"/><stop offset="1" stop-color="#476783"/>
+          <radialGradient id="po-gold">
+            <stop stop-color="#f3cf8c" stop-opacity=".36"/><stop offset="1" stop-color="#f3cf8c" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="po-beam" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#c4e5ff" stop-opacity=".26"/><stop offset="1" stop-color="#c4e5ff" stop-opacity="0"/>
           </linearGradient>
+          <linearGradient id="po-silver" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#fff"/><stop offset=".5" stop-color="#e8f1fa"/><stop offset="1" stop-color="#a6bfd6"/>
+          </linearGradient>
+          <linearGradient id="po-frame"><stop stop-color="#345d86"/><stop offset=".5" stop-color="#a6c6df"/><stop offset="1" stop-color="#345d86"/></linearGradient>
+          <filter id="po-shadow" x="-.35" y="-.35" width="1.7" height="1.7"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000915" flood-opacity=".75"/></filter>
         </defs>
-        <path d="M30 26L248 535 350 535 91 26Z M570 26L352 535 250 535 509 26Z" fill="url(#scl-playoffs-beam)" opacity=".45"/>
-        <path d="M8 100L248 540 M592 100L352 540" stroke="#7ebaff" stroke-opacity=".14" stroke-width="2"/>
-        <ellipse cx="55" cy="40" rx="94" ry="54" fill="url(#scl-playoffs-light)"/>
-        <ellipse cx="545" cy="40" rx="94" ry="54" fill="url(#scl-playoffs-light)"/>
-        <circle cx="300" cy="330" r="174" fill="none" stroke="#b4d9ff" stroke-opacity=".15"/>
-        <circle cx="300" cy="330" r="155" fill="none" stroke="#b4d9ff" stroke-opacity=".13" stroke-dasharray="2 10"/>
-        <path d="M20 82V20H82 M518 20H580V82 M580 518V580H518 M82 580H20V518" fill="none" stroke="url(#scl-playoffs-metal)" stroke-width="2"/>
-        <path d="M18 212H115 M485 212H582 M18 477H115 M485 477H582" stroke="#c52228" stroke-width="2" stroke-opacity=".65"/>
-        ${Array.from({length:65},(_,i)=>'<circle cx="'+(20+(i*97%560))+'" cy="'+(20+(i*173%560))+'" r="'+(i%3===0?1.5:.7)+'" fill="'+(i%5===0?'#f6d59a':'#d4e8ff')+'" opacity="'+(.13+(i%4)*.1)+'"/>').join('')}
-        <path d="M120 536H480" stroke="url(#scl-playoffs-metal)" stroke-opacity=".35"/>
+        <rect width="600" height="600" fill="url(#po-bg)"/>
+        <path d="M24 40L230 510H405L88 40Z M576 40L370 510H195L512 40Z" fill="url(#po-beam)"/>
+        <ellipse cx="300" cy="349" rx="154" ry="213" fill="url(#po-gold)"/>
+        <g fill="none" stroke="#b5d8f6" opacity=".11">
+          <circle cx="300" cy="350" r="175"/><circle cx="300" cy="350" r="160" stroke-dasharray="2 9"/>
+          <path d="M32 514H568 M63 524H537 M112 534H488"/>
+        </g>
+        <path d="M20 66V20H66 M534 20H580V66 M580 534V580H534 M66 580H20V534" fill="none" stroke="url(#po-frame)" stroke-width="1.5"/>
+        <path d="M25 174H575" stroke="#99b9d5" stroke-opacity=".26"/>
+        <path d="M25 174H145 M455 174H575" stroke="#c52228" stroke-width="2.5"/>
+        <!-- 88×88 maximum crest box, separated from the headline by 12 units. -->
+        <image href="./assets/league-logo.png" x="256" y="22" width="88" height="88" preserveAspectRatio="xMidYMid meet"/>
+        <text id="scl-playoffs-heading" x="300" y="155" text-anchor="middle"
+          font-family="Barlow Condensed, Impact, sans-serif" font-size="53" font-weight="900"
+          letter-spacing=".8" textLength="508" lengthAdjust="spacingAndGlyphs" fill="url(#po-silver)">PLAYOFFS ARE HERE</text>
+        <!-- Separate center trophy zone and six non-overlapping logo slots. -->
+        <g filter="url(#po-shadow)">
+          <image href="${escape(trophy)}" x="177" y="190" width="246" height="332" preserveAspectRatio="xMidYMid meet"/>
+          ${left.map((id,index)=>teamArt(id,102,234+113*index)).join('')}
+          ${right.map((id,index)=>teamArt(id,498,234+113*index)).join('')}
+        </g>
+        <path d="M140 557H222 M378 557H460" stroke="#c52228" stroke-width="3"/>
+        <text x="300" y="571" text-anchor="middle" font-family="Barlow Condensed, Impact, sans-serif" font-size="44" font-weight="800" letter-spacing="5" fill="#f4f7fc">2026</text>
       </svg>
-      <div class="scl-playoffs-composition">
-        <img class="scl-playoffs-league-crest" src="./assets/league-logo.png" alt="Sister Cities League crest">
-        <h1 class="scl-playoffs-headline" id="scl-playoffs-heading">PLAYOFFS ARE HERE</h1>
-        <div class="scl-playoffs-field">
-          <div class="scl-playoffs-team-stack">${left.map(logo).join('')}</div>
-          <img class="scl-playoffs-trophy" src="${escape(trophy)}" alt="SCL championship trophy">
-          <div class="scl-playoffs-team-stack">${right.map(logo).join('')}</div>
-        </div>
-        <div class="scl-playoffs-year">2026</div>
-      </div>
     </section>`;
   document.body.appendChild(dialog);
   const closeButton = dialog.querySelector('.scl-playoffs-close');
