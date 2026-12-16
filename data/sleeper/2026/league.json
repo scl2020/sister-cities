@@ -1,6 +1,6 @@
 {
   "name": "Sister Cities",
-  "status": "in_season",
+  "status": "post_season",
   "metadata": {
     "auto_continue": "on",
     "keeper_deadline": "0",
@@ -9,7 +9,7 @@
   "settings": {
     "position_limit_rb": 7,
     "best_ball": 0,
-    "last_report": 13,
+    "last_report": 14,
     "waiver_budget": 100,
     "disable_adds": 0,
     "capacity_override": 0,
@@ -60,14 +60,18 @@
     "trade_review_days": 1,
     "bench_lock": 1,
     "offseason_adds": 0,
-    "leg": 14,
+    "leg": 15,
     "reserve_slots": 1,
     "reserve_allow_cov": 1,
     "daily_waivers_last_ran": 28
   },
   "avatar": "3a49adee54d1b04c9f3762386357a2e0",
-  "league_id": "1388938049026535424",
   "company_id": null,
+  "league_id": "1388938049026535424",
+  "shard": 37,
+  "season": "2026",
+  "season_type": "regular",
+  "sport": "nfl",
   "scoring_settings": {
     "sack": 1,
     "qb_hit": 0,
@@ -218,27 +222,21 @@
     "st_ff": 0.5,
     "idp_tkl_ast": 0
   },
-  "season": "2026",
-  "season_type": "regular",
-  "shard": 37,
-  "sport": "nfl",
-  "last_message_id": "1437886675270270976",
+  "last_message_id": "1438838575381610496",
   "last_author_avatar": null,
   "last_author_display_name": "sys",
   "last_author_id": "166666666666666666",
   "last_author_is_bot": true,
   "last_message_attachment": null,
   "last_message_text_map": null,
-  "last_message_time": 1797181407328,
+  "last_message_time": 1797408358000,
   "last_pinned_message_id": null,
   "last_read_id": null,
   "draft_id": "1388938049043320832",
   "previous_league_id": "1257104280452599808",
-  "bracket_id": null,
-  "bracket_overrides_id": null,
   "group_id": null,
-  "loser_bracket_id": null,
-  "loser_bracket_overrides_id": null,
+  "bracket_id": 1438811672704716800,
+  "bracket_overrides_id": null,
   "roster_positions": [
     "QB",
     "RB",
@@ -256,5 +254,7 @@
     "BN",
     "BN"
   ],
+  "loser_bracket_id": 1438811672717299700,
+  "loser_bracket_overrides_id": null,
   "total_rosters": 10
 }
