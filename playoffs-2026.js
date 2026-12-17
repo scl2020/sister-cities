@@ -79,21 +79,6 @@
   });
 })();
 
-/* Week 15 design-only placeholder. Fixed field and 0.00 scores; no live data. */
-(function initPlayoffsLadder(){
-  "use strict";
-  const list = document.getElementById('scl-ladder-safe-teams');
-  if(!list || typeof teamPill !== 'function') return;
-  // Match the six-team launch artwork. Display order is not a score ranking.
-  const qualified = ['maleksexcornflex','sixowls','snorlax','daddytate','drhtown','angolarookie'];
-  list.innerHTML = qualified.map(id => 
-    '<li class="scl-ladder-row" data-team-id="'+id+'">'+
-      teamPill(id,'scl-ladder-team')+
-      '<div class="scl-ladder-score"><span class="scl-ladder-points">0.00</span><span class="scl-ladder-unit">PTS</span></div>'+
-    '</li>'
-  ).join('');
-})();
-
 /* SCL playoff launch: presentation only. No postseason data or result logic. */
 (function initPlayoffsLaunch(){
   "use strict";

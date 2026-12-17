@@ -229,3 +229,16 @@ html.scl-playoffs-open, html.scl-playoffs-open body { overflow:hidden; }
   #scl-playoffs-launch[open] .scl-playoffs-beam-left,
   #scl-playoffs-launch[open] .scl-playoffs-beam-right { animation:none; }
 }
+
+/* Live feed: keep the original two-section ladder, with explicit freshness. */
+#tab-playoffs .scl-ladder-title { margin-bottom:5px; }
+#tab-playoffs .scl-ladder-feed {
+  margin:0 0 4px; color:#b8d7ed; font-size:12px; font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+#tab-playoffs .scl-ladder-feed[data-state="live"] { color:#7be1ae; }
+#tab-playoffs .scl-ladder-feed[data-state="stale"] { color:#ffcf86; }
+#tab-playoffs .scl-ladder-note {
+  margin:0 0 12px; font-size:11px; line-height:1.4; color:#c1d5e7;
+}
+#tab-playoffs .scl-ladder-note:empty { display:none; }

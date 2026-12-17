@@ -145,7 +145,9 @@ function franchisePlayoffRecord2026(teamId) {
     if (game.loser === teamId) losses += 1;
   });
 
-  return { wins, losses };
+  // Chopped playoff results are separate round outcomes, never H2H games.
+  const current = window.SCL_2026_PLAYOFF_RECORDS?.[teamId];
+  return { wins: wins + (current?.wins || 0), losses: losses + (current?.losses || 0) };
 }
 
 function franchiseRecordLabel2026(record) {
@@ -201,7 +203,7 @@ openFranchiseModal = function(teamId) {
 
       <div class="franchise-profile-columns">
         <section class="franchise-profile-section franchise-profile-playoffs">
-          <div class="franchise-profile-section-title">PLAYOFFS <span style="font-weight:400">(${franchiseRecordLabel2026(playoffRecord)})</span></div>
+          <div class="franchise-profile-section-title">PLAYOFFS <span data-scl-playoff-record="${teamId}" style="font-weight:400">(${franchiseRecordLabel2026(playoffRecord)})</span></div>
           ${franchiseMetric2026("Championships", championshipCount, titleYears)}
           ${franchiseMetric2026("Appearances", profile.playoffCount, playoffYears)}
           ${franchiseMetric2026("Rate", `${playoffRate}%`, `<span class="franchise-profile-stat-years">(${profile.playoffCount} out of ${seasonCount})</span>`)}
