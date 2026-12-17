@@ -142,7 +142,8 @@
       row.className = "scl-ladder-row";
       row.dataset.teamId = team.id;
       row.innerHTML = teamPill(team.id, "scl-ladder-team") +
-        '<span class="scl-ladder-change" aria-live="polite" aria-atomic="true"></span>' +
+        '<span class="scl-ladder-change"><span class="scl-ladder-roll" aria-hidden="true"></span>' +
+          '<span aria-live="polite" aria-atomic="true"></span></span>' +
         '<div class="scl-ladder-score"><span class="scl-ladder-points">—</span><span class="scl-ladder-unit">PTS</span></div>';
       const name = row.querySelector(".team-pill-text");
       const identity = document.createElement("span");
@@ -155,6 +156,37 @@
       rows.set(team.id, row);
     }
     return rows.get(team.id);
+  }
+
+  function signedPoints(cents) {
+    return (cents > 0 ? "+" : cents < 0 ? "−" : "") + (Math.abs(cents) / 100).toFixed(2);
+  }
+
+  // Animate only the visual overlay. The accessible value and team total
+  // already contain the official change, even while the digits are rolling.
+  function countChange(label, delta) {
+    const roll = label.firstElementChild;
+    const peak = Math.abs(delta) >= 1000 ? "scale(1.09)" : "scale(1.16)";
+    const pop = label.animate([
+      { transform: "translateY(3px) scale(.46)", opacity: .5, easing: "ease-out" },
+      { transform: "scale(.98)", opacity: 1, offset: .14 },
+      { transform: "scale(1.03)", offset: .66, easing: "ease-out" },
+      { transform: peak, offset: .79, easing: "ease-in-out" },
+      { transform: "scale(.98)", offset: .93 },
+      { transform: "scale(1)" }
+    ], { duration: 960 });
+    function count() {
+      if (pop.playState === "idle") return; // Superseded by a newer score.
+      const progress = Math.max(0, (pop.currentTime - 100) / 650);
+      if (progress >= 1 || !ladderVisible() || reducedMotion.matches) {
+        delete roll.dataset.count;
+        return;
+      }
+      const cents = Math.trunc(delta * (1 - Math.pow(1 - progress, 1.45)));
+      roll.dataset.count = signedPoints(cents);
+      requestAnimationFrame(count);
+    }
+    count();
   }
 
   // Store integer hundredths by franchise, so a team keeps its own change
@@ -171,20 +203,15 @@
       const delta = changed ? team.cents - prior.total : prior?.delta;
       teams[team.id] = { total: team.cents, delta };
       const label = rows.get(team.id).querySelector(".scl-ladder-change");
-      const value = Number.isSafeInteger(delta) && delta !== 0
-        ? (delta > 0 ? "+" : "−") + (Math.abs(delta) / 100).toFixed(2) : "";
-      if (label.textContent !== value) {
-        label.textContent = value;
+      const value = Number.isSafeInteger(delta) && delta !== 0 ? signedPoints(delta) : "";
+      if (changed || label.lastElementChild.textContent !== value) {
+        label.getAnimations?.().forEach(animation => animation.cancel());
+        delete label.firstElementChild.dataset.count;
+        label.lastElementChild.textContent = value;
         label.classList.toggle("is-long", value.length > 6);
         label.title = value ? "Latest score change for " + TEAMS[team.id].name : "";
-      }
-      if (changed && ladderVisible() && !reducedMotion.matches && label.animate) {
-        label.animate([
-          { transform: "translateY(4px) scale(.22)", opacity: .2 },
-          { transform: "translateY(-1px) scale(1.13)", opacity: 1, offset: .56 },
-          { transform: "scale(.96)", offset: .8 },
-          { transform: "scale(1)" }
-        ], { duration: 580, easing: "cubic-bezier(.2,.75,.3,1)" });
+        if (changed && ladderVisible() && !reducedMotion.matches && label.animate)
+          countChange(label, delta);
       }
     }
     changes = { week: round.week, teams };
