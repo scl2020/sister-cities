@@ -44,7 +44,10 @@
       const points = m.custom_points == null ? m.points : m.custom_points;
       if (typeof points !== "number" || !Number.isFinite(points)) throw new Error("Missing score");
       // Sleeper displays two decimals; keep the ranking consistent with that display.
-      return { ...team, points, cents: Math.round(points * 100) };
+      return {
+        id: team.id, roster: team.roster, cents: Math.round(points * 100),
+        starters: Array.isArray(m.starters) ? m.starters : null
+      };
     }).sort((a, b) => b.cents - a.cents);
     const count = ADVANCE[week];
     const cutoff = ranked[count - 1].cents;
@@ -75,24 +78,25 @@
     };
   }
 
-  async function getJson(url) {
+  async function getJson(url, timeoutMs = 7000) {
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 7000);
+    const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
     try {
-      // Unique cache key plus no-store: avoid reusing the provider's normal 60s
-      // CDN/browser response. The provider may still publish scores with delay.
-      const res = await fetch(url + "?scl_live=" + Date.now(), {
+      const res = await fetch(url, {
         cache: "no-store", signal: controller.signal, credentials: "omit"
       });
-      if (!res.ok) throw new Error("Sleeper HTTP " + res.status);
+      if (!res.ok) throw new Error("HTTP " + res.status + " from " + new URL(url).hostname);
       return await res.json();
     } finally {
       window.clearTimeout(timeout);
     }
   }
 
+  // Give every score poll its own cache key, independent of lineup metadata.
+  const liveJson = url => getJson(url + "?scl_live=" + Date.now());
+
   async function snapshot() {
-    const league = await getJson(ENDPOINT);
+    const league = await liveJson(ENDPOINT);
     if (String(league?.season) !== "2026" || String(league?.league_id) !== LEAGUE) {
       throw new Error("Unexpected league response");
     }
@@ -103,7 +107,7 @@
     }
     const maxWeek = league.status === "complete" ? 17 : Math.min(leg, 17);
     const data = await Promise.all(Array.from({ length: maxWeek - 14 }, (_, i) =>
-      getJson(ENDPOINT + "/matchups/" + (i + 15))
+      liveJson(ENDPOINT + "/matchups/" + (i + 15))
     ));
     const records = Object.fromEntries(QUALIFIED.map(team => [team.id, { wins: 0, losses: 0 }]));
     let eligible = QUALIFIED;
@@ -138,10 +142,53 @@
       row.className = "scl-ladder-row";
       row.dataset.teamId = team.id;
       row.innerHTML = teamPill(team.id, "scl-ladder-team") +
+        '<span class="scl-ladder-change" aria-live="polite" aria-atomic="true"></span>' +
         '<div class="scl-ladder-score"><span class="scl-ladder-points">—</span><span class="scl-ladder-unit">PTS</span></div>';
+      const name = row.querySelector(".team-pill-text");
+      const identity = document.createElement("span");
+      identity.className = "scl-ladder-identity";
+      name.replaceWith(identity);
+      const remaining = document.createElement("span");
+      remaining.className = "scl-ladder-remaining";
+      remaining.title = "Starters yet to play";
+      identity.append(name, remaining);
       rows.set(team.id, row);
     }
     return rows.get(team.id);
+  }
+
+  // Store integer hundredths by franchise, so a team keeps its own change
+  // through a reorder or a refresh. An initial total is only a baseline.
+  const changesKey = "scl:playoffs:2026:changes";
+  let changes;
+  try { changes = JSON.parse(sessionStorage.getItem(changesKey)); } catch (_) {}
+  function paintChanges(round) {
+    const previous = changes?.week === round.week ? changes.teams : null;
+    const teams = {};
+    for (const team of round.ranked) {
+      const prior = previous?.[team.id];
+      const changed = Number.isSafeInteger(prior?.total) && team.cents !== prior.total;
+      const delta = changed ? team.cents - prior.total : prior?.delta;
+      teams[team.id] = { total: team.cents, delta };
+      const label = rows.get(team.id).querySelector(".scl-ladder-change");
+      const value = Number.isSafeInteger(delta) && delta !== 0
+        ? (delta > 0 ? "+" : "−") + (Math.abs(delta) / 100).toFixed(2) : "";
+      if (label.textContent !== value) {
+        label.textContent = value;
+        label.classList.toggle("is-long", value.length > 6);
+        label.title = value ? "Latest score change for " + TEAMS[team.id].name : "";
+      }
+      if (changed && ladderVisible() && !reducedMotion.matches && label.animate) {
+        label.animate([
+          { transform: "translateY(4px) scale(.22)", opacity: .2 },
+          { transform: "translateY(-1px) scale(1.13)", opacity: 1, offset: .56 },
+          { transform: "scale(.96)", offset: .8 },
+          { transform: "scale(1)" }
+        ], { duration: 580, easing: "cubic-bezier(.2,.75,.3,1)" });
+      }
+    }
+    changes = { week: round.week, teams };
+    try { sessionStorage.setItem(changesKey, JSON.stringify(changes)); } catch (_) {}
   }
 
   function paintLists(advancing, eliminated) {
@@ -174,6 +221,103 @@
     }
   }
 
+  // The league matchups contain starter IDs. Cache only the NFL club and
+  // actual position for each player, including those filling the FLEX slots.
+  const playersKey = "scl:playoffs:2026:players";
+  const day = 86400000;
+  let players, pendingPlayers, retryPlayersAt = 0;
+  async function playerLookup() {
+    if (!players) {
+      try { players = JSON.parse(localStorage.getItem(playersKey)); } catch (_) {}
+    }
+    if (players?.index && Date.now() - players.updated < day) return players.index;
+    if (pendingPlayers) return pendingPlayers;
+    if (Date.now() < retryPlayersAt) return players?.index;
+    pendingPlayers = (async () => {
+      const data = await getJson("https://api.sleeper.app/v1/players/nfl?active=true", 25000);
+      const index = {};
+      for (const [id, player] of Object.entries(data)) {
+        if (player?.team && ["QB","RB","WR","TE","K","DEF","FB"].includes(player.position)) {
+          index[id] = [player.team, player.position];
+        }
+      }
+      if (!Object.keys(index).length) throw new Error("Empty player index");
+      players = { updated: Date.now(), index };
+      try { localStorage.setItem(playersKey, JSON.stringify(players)); } catch (_) {}
+      return index;
+    })().catch(error => {
+      retryPlayersAt = Date.now() + 60000;
+      console.warn("SCL player lookup:", error);
+      return players?.index;
+    }).finally(() => { pendingPlayers = null; });
+    return pendingPlayers;
+  }
+
+  // Only game status comes from ESPN. A zero-point starter is already playing
+  // once the NFL game is live. A delayed kickoff stays pending until play starts.
+  const clubCode = code => ({ WSH: "WAS", JAC: "JAX", LA: "LAR" })[code] || code;
+  let games;
+  async function gameStates(week) {
+    if (games?.week === week && Date.now() < games.nextCheck) return games.pending;
+    const board = await getJson("https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard" +
+      "?dates=2026&seasontype=2&week=" + week);
+    const pending = new Map();
+    let nextCheck = Date.now() + 300000;
+    for (const event of board.events || []) {
+      if ((event.season?.year ?? board.season?.year) !== 2026 ||
+          (event.week?.number ?? board.week?.number) !== week) continue;
+      const game = event.competitions?.[0];
+      const status = event.status?.type || game?.status?.type;
+      if (!["pre","in","post"].includes(status?.state)) continue;
+      const upcoming = status.state === "pre" && !/CANCELED|CANCELLED/.test(status.name);
+      if (upcoming) {
+        // Stay on the 10s cadence around kickoff. Between games revisit the
+        // schedule periodically for changes without polling it all afternoon.
+        const kickoff = Date.parse(event.date);
+        nextCheck = Math.min(nextCheck, Number.isFinite(kickoff) ? kickoff - 60000 : 0);
+      }
+      for (const side of game?.competitors || []) {
+        const club = side.team?.abbreviation;
+        if (club) pending.set(clubCode(club), upcoming);
+      }
+    }
+    if (!pending.size) throw new Error("Missing Week " + week + " NFL game statuses");
+    games = { week, pending, nextCheck };
+    return pending;
+  }
+
+  function showRemaining(round, index, pending) {
+    for (const team of round.ranked) {
+      const line = rows.get(team.id).querySelector(".scl-ladder-remaining");
+      const positions = [];
+      let complete = Boolean(team.starters && index && pending);
+      for (const id of team.starters || []) {
+        if (!id || id === "0") continue;
+        const entry = index?.[id];
+        const club = clubCode(entry?.[0]);
+        if (!entry || !pending?.has(club)) { complete = false; break; }
+        if (pending.get(club)) positions.push(entry[1]);
+      }
+      const label = round.final || round.waiting ? "" :
+        complete ? positions.join(" ") : "Positions unavailable";
+      if (line.textContent !== label) {
+        line.textContent = label;
+        line.setAttribute("aria-label", complete ? "Yet to play: " + positions.join(", ") : label);
+      }
+    }
+  }
+  async function updateRemaining(round) {
+    if (round.final || round.waiting) return showRemaining(round);
+    try {
+      // Never hold up the score, timestamp, or ranking for a secondary feed.
+      const [index, pending] = await Promise.all([playerLookup(), gameStates(round.week)]);
+      if (lastGood?.view === round) showRemaining(round, index, pending);
+    } catch (error) {
+      if (lastGood?.view === round) showRemaining(round);
+      console.warn("SCL kickoff tracking:", error);
+    }
+  }
+
   function updateFranchiseRecords(records) {
     window.SCL_2026_PLAYOFF_RECORDS = records;
     document.querySelectorAll("[data-scl-playoff-record]").forEach(el => {
@@ -195,15 +339,16 @@
     title.textContent = "Week " + round.week + (round.final ? " · Final Results" : " · Live Ladder");
     greenTitle.textContent = round.final && round.week === 17 ? "Champion" : "Advancing";
     paintLists(round.advancing, round.eliminated);
+    paintChanges(round);
     feed.dataset.state = round.final ? "final" : "live";
     feed.textContent = (round.waiting ? "Awaiting tiebreak" : round.final ? "Final" : "Live from Sleeper") +
       " · Updated " + timeLabel(lastGoodAt);
     note.textContent = round.waiting ? "Tie at the cutoff. Waiting for the commissioner to confirm advancement." :
-      round.final ? "" :
-      round.allZero ? "All teams are tied at 0.00; elimination positions are not yet determined." :
+      round.final || round.allZero ? "" :
       round.tied ? "Tie at the cutoff. Advancement is not yet determined." :
       "Positions are provisional until the round is final.";
     updateFranchiseRecords(result.records);
+    if (ladderVisible()) updateRemaining(round);
   }
   function markStale() {
     feed.dataset.state = "stale";

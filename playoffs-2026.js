@@ -1,4 +1,4 @@
-/* Independent postseason year dropdown. Defaults to the current season. */
+/* Keep the selected playoff year in the URL, including across pull-to-refresh. */
 (function initPlayoffsYears(){
   "use strict";
   const root = document.getElementById('tab-playoffs');
@@ -12,6 +12,17 @@
   const panels = options.map(option => document.getElementById('playoffs-panel-' + option.dataset.playoffsYear));
   if(!options.length || panels.some(panel => !panel)) return;
   let selected = 0;
+  const tabButton = document.querySelector('.site-tab-nav [data-tab="playoffs"]');
+  const seasonHash = i => i === 0 ? '#playoffs' : '#playoffs-' + options[i].dataset.playoffsYear;
+  const linkedYear = () => options.findIndex((option,i) => seasonHash(i) === location.hash);
+  function syncLocation(){
+    const active = root.classList.contains('active');
+    if(!active && linkedYear() === -1) return;
+    const hash = active ? seasonHash(selected) : '';
+    if(hash !== location.hash){
+      history.replaceState(history.state, '', location.pathname + location.search + hash);
+    }
+  }
   function close(restoreFocus = false){
     menu.hidden = true;
     toggle.setAttribute('aria-expanded','false');
@@ -41,7 +52,7 @@
     }
   });
   options.forEach((option,index) => {
-    option.addEventListener('click',() => { select(index); close(true); });
+    option.addEventListener('click',() => { select(index); syncLocation(); close(true); });
     option.addEventListener('keydown',event => {
       let next;
       switch(event.key){
@@ -65,9 +76,20 @@
     if(!picker.contains(event.target)) close();
   });
   document.querySelectorAll('.site-tab-nav [data-tab]').forEach(tab => {
-    tab.addEventListener('click',() => close());
+    tab.addEventListener('click',() => { close(); syncLocation(); });
   });
+  // Reuse the site's normal tab selection without replaying either welcome.
+  function openLinkedYear(){
+    const index = linkedYear();
+    if(index < 0) return;
+    select(index);
+    document.querySelectorAll('#scl-winner-celebration[open], #scl-playoffs-launch[open]')
+      .forEach(dialog => dialog.close());
+    tabButton?.click();
+  }
   select(0);
+  openLinkedYear();
+  window.addEventListener('hashchange',openLinkedYear);
 })();
 
 /* Historical bracket identity: use the same logo renderer as Season. */
@@ -170,8 +192,8 @@
     document.documentElement.classList.remove('scl-playoffs-open');
     tab.focus({preventScroll:true});
   });
-  tab.addEventListener('click', () => {
-    if(dialog.open) return;
+  tab.addEventListener('click', event => {
+    if(!event.isTrusted || dialog.open) return;
     // Existing wireTabs has already activated the panel. Do not show on site load.
     if(!panel.classList.contains('active')) return;
     finish();

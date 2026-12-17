@@ -1,8 +1,9 @@
 /* SCL welcome overlay: commissioner-declared 2026 regular-season winner.
    Presentation only. No modification of playoff/championship or standings data.
-   A fresh document load shows it again; tab navigation never calls this code. */
+   A fresh homepage load shows it again. Skip direct visits to the ladder. */
 (function(){
   "use strict";
+  if (document.getElementById("tab-playoffs")?.classList.contains("active")) return;
   if (document.getElementById("scl-winner-celebration")) return;
   const dialog=document.createElement("dialog");
   if(typeof dialog.showModal!=="function") return;

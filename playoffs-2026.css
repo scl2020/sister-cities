@@ -121,7 +121,7 @@
 }
 #tab-playoffs .scl-ladder-list:empty { display:none; }
 #tab-playoffs .scl-ladder-row {
-  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px;
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(98px,max-content) minmax(max-content,1fr); gap:10px;
   align-items:center; min-height:60px; padding:8px 13px;
   border:1px solid rgba(184,214,241,.20); border-left:3px solid var(--ladder-accent);
   border-radius:8px; background:#082f53; color:#fff;
@@ -135,9 +135,23 @@
   border:0; background:transparent;
 }
 #tab-playoffs .scl-ladder-team .logo-img { width:100%; height:100%; }
+#tab-playoffs .scl-ladder-identity {
+  display:flex; flex-direction:column; align-items:flex-start; min-width:0; gap:3px;
+}
 #tab-playoffs .scl-ladder-team .team-pill-text {
   min-width:0; white-space:normal; overflow-wrap:anywhere;
   font-size:15px; font-weight:600; line-height:1.2; color:#fff;
+}
+#tab-playoffs .scl-ladder-remaining {
+  color:#cbd2dc; font:500 11px/1.18 "Barlow Condensed",Inter,sans-serif;
+  white-space:normal; text-wrap:balance; word-spacing:3px; text-align:left;
+}
+#tab-playoffs .scl-ladder-remaining:empty { display:none; }
+#tab-playoffs .scl-ladder-change {
+  justify-self:center; white-space:nowrap; text-align:center;
+  color:#90f6bb; font:800 31px/1 "Barlow Condensed",Inter,sans-serif;
+  text-shadow:0 0 13px rgba(110,255,174,.24); font-variant-numeric:tabular-nums;
+  transform-origin:center;
 }
 #tab-playoffs .scl-ladder-score {
   display:flex; flex-direction:column; align-items:flex-end; gap:2px;
@@ -152,16 +166,46 @@
 }
 @media(max-width:720px) {
   #tab-playoffs .scl-ladder-title { font-size:21px; }
-  #tab-playoffs .scl-ladder-row { min-height:54px; padding:7px 10px; gap:8px; }
+  #tab-playoffs .scl-ladder-row { min-height:56px; padding:7px 10px; gap:7px; }
+  #tab-playoffs .scl-ladder-remaining { word-spacing:2px; }
+  #tab-playoffs .scl-ladder-change { font-size:26px; }
   #tab-playoffs .scl-ladder-team { gap:9px; }
   #tab-playoffs .scl-ladder-team .logo-dot { width:38px; height:38px; flex-basis:38px; }
   #tab-playoffs .scl-ladder-team .team-pill-text { font-size:14px; }
   #tab-playoffs .scl-ladder-points { font-size:25px; }
   #tab-playoffs .scl-ladder-band { padding:8px 10px; }
 }
-@media(max-width:340px) {
+@media(max-width:545px) {
+  #tab-playoffs .scl-ladder-row {
+    grid-template-columns:minmax(0,1fr) minmax(78px,max-content) minmax(max-content,.66fr);
+  }
+  #tab-playoffs .scl-ladder-change.is-long { font-size:23px; }
+}
+@media(max-width:400px) {
+  #tab-playoffs .scl-ladder-row {
+    grid-template-columns:minmax(0,1fr) minmax(71px,max-content) minmax(max-content,.58fr);
+    gap:6px; padding-inline:8px;
+  }
+  #tab-playoffs .scl-ladder-team { gap:6px; }
+  #tab-playoffs .scl-ladder-team .logo-dot { width:35px; height:35px; flex-basis:35px; }
+  #tab-playoffs .scl-ladder-change { font-size:24px; }
+  #tab-playoffs .scl-ladder-change.is-long { font-size:21px; }
+}
+@media(max-width:370px) {
+  #tab-playoffs .scl-ladder-row {
+    grid-template-columns:minmax(0,1fr) minmax(59px,max-content) minmax(max-content,.52fr);
+    padding-inline:6px; gap:6px;
+  }
+  #tab-playoffs .scl-ladder-team .logo-dot { width:32px; height:32px; flex-basis:32px; }
+  #tab-playoffs .scl-ladder-team { gap:5px; }
+  #tab-playoffs .scl-ladder-points { font-size:22px; }
+  #tab-playoffs .scl-ladder-change { font-size:20px; }
+  #tab-playoffs .scl-ladder-change.is-long { font-size:18px; }
   #tab-playoffs .scl-ladder-band > span { font-size:10px; }
   #tab-playoffs .scl-ladder-team .team-pill-text { font-size:13px; }
+}
+@media(max-width:330px) {
+  #tab-playoffs .scl-ladder-team .team-pill-text { font-size:12px; letter-spacing:-.15px; }
 }
 
 /* Cinematic square poster. Use the original winner entrance keyframes. */
@@ -242,3 +286,4 @@ html.scl-playoffs-open, html.scl-playoffs-open body { overflow:hidden; }
   margin:0 0 12px; font-size:11px; line-height:1.4; color:#c1d5e7;
 }
 #tab-playoffs .scl-ladder-note:empty { display:none; }
+#tab-playoffs .scl-ladder-note:empty + .scl-ladder-group { margin-top:12px; }
