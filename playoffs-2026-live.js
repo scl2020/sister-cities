@@ -134,7 +134,7 @@
       view = { ...round, final: true, waiting: false };
       eligible = round.advancing;
     }
-    return { view, records };
+    return { view, records, lastScored };
   }
 
   function getRow(team) {
@@ -507,7 +507,8 @@
   }
   function render(result) {
     const round = result.view;
-    title.textContent = "Week " + round.week + (round.final ? " · Final Results" : " · Live Ladder");
+    // The heading can reflect a scored week before rollover. Advancement still waits for rollover.
+    title.textContent = "Week " + round.week + (result.lastScored >= round.week ? " Final" : " Live");
     greenTitle.textContent = round.final && round.week === 17 ? "Champion" : "Advancing";
     paintLists(round.advancing, round.eliminated);
     paintChanges(round);
@@ -515,9 +516,7 @@
     feed.textContent = (round.waiting ? "Awaiting tiebreak" : round.final ? "Final" : "Live from Sleeper") +
       " · Updated " + timeLabel(lastGoodAt);
     note.textContent = round.waiting ? "Tie at the cutoff. Waiting for the commissioner to confirm advancement." :
-      round.final || round.allZero ? "" :
-      round.tied ? "Tie at the cutoff. Advancement is not yet determined." :
-      "Positions are provisional until the round is final.";
+      round.tied && !round.final && !round.allZero ? "Tie at the cutoff. Advancement is not yet determined." : "";
     updateFranchiseRecords(result.records);
     if (ladderVisible()) updateRemaining(round);
     updateBox();
