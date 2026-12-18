@@ -28,6 +28,7 @@
   const greenTitle = document.getElementById("scl-ladder-safe-title");
   const green = document.getElementById("scl-ladder-safe-teams");
   const red = document.getElementById("scl-ladder-out-teams");
+  const box = document.getElementById("scl-box-score");
   if (!root || !panel || !title || !feed || !note || !greenTitle || !green || !red ||
       typeof teamPill !== "function") return;
 
@@ -46,7 +47,7 @@
       // Sleeper displays two decimals; keep the ranking consistent with that display.
       return {
         id: team.id, roster: team.roster, cents: Math.round(points * 100),
-        starters: Array.isArray(m.starters) ? m.starters : null
+        starters: Array.isArray(m.starters) ? m.starters : null, matchup: m
       };
     }).sort((a, b) => b.cents - a.cents);
     const count = ADVANCE[week];
@@ -153,6 +154,19 @@
       remaining.className = "scl-ladder-remaining";
       remaining.title = "Starters yet to play";
       identity.append(name, remaining);
+      if (box?.showModal) {
+        const logo = row.querySelector(".logo-dot");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "scl-box-open";
+        button.title = "View " + TEAMS[team.id].name + " box score";
+        button.setAttribute("aria-label", button.title);
+        button.setAttribute("aria-haspopup", "dialog");
+        button.setAttribute("aria-controls", box.id);
+        button.addEventListener("click", () => openBox(team.id));
+        logo.replaceWith(button);
+        button.append(logo);
+      }
       rows.set(team.id, row);
     }
     return rows.get(team.id);
@@ -248,8 +262,8 @@
     }
   }
 
-  // The league matchups contain starter IDs. Cache only the NFL club and
-  // actual position for each player, including those filling the FLEX slots.
+  // One daily player index for both the ladder and the open box score.
+  // Version 1's [club, position] entries still work while we refresh names.
   const playersKey = "scl:playoffs:2026:players";
   const day = 86400000;
   let players, pendingPlayers, retryPlayersAt = 0;
@@ -257,19 +271,20 @@
     if (!players) {
       try { players = JSON.parse(localStorage.getItem(playersKey)); } catch (_) {}
     }
-    if (players?.index && Date.now() - players.updated < day) return players.index;
+    if (players?.version === 2 && players.index && Date.now() - players.updated < day) return players.index;
     if (pendingPlayers) return pendingPlayers;
     if (Date.now() < retryPlayersAt) return players?.index;
     pendingPlayers = (async () => {
       const data = await getJson("https://api.sleeper.app/v1/players/nfl?active=true", 25000);
       const index = {};
       for (const [id, player] of Object.entries(data)) {
-        if (player?.team && ["QB","RB","WR","TE","K","DEF","FB"].includes(player.position)) {
-          index[id] = [player.team, player.position];
+        if (["QB","RB","WR","TE","K","DEF","FB"].includes(player?.position)) {
+          const name = player.full_name || [player.first_name, player.last_name].filter(Boolean).join(" ");
+          index[id] = [player.team, player.position, name];
         }
       }
       if (!Object.keys(index).length) throw new Error("Empty player index");
-      players = { updated: Date.now(), index };
+      players = { version: 2, updated: Date.now(), index };
       try { localStorage.setItem(playersKey, JSON.stringify(players)); } catch (_) {}
       return index;
     })().catch(error => {
@@ -278,6 +293,135 @@
       return players?.index;
     }).finally(() => { pendingPlayers = null; });
     return pendingPlayers;
+  }
+
+  // Keep the dialog outside the moving rows. Only its selected franchise
+  // is painted, using the same weekly snapshot as the official ladder total.
+  let boxTeam, boxWeek;
+  if (box?.showModal) {
+    box.querySelector("button").addEventListener("click", () => box.close());
+    box.addEventListener("click", event => { if (event.target === box) box.close(); });
+    box.addEventListener("close", () => {
+      if (box.open) return;
+      root.style.removeProperty("min-height");
+      if (ladderVisible()) rows.get(boxTeam)?.querySelector(".scl-box-open")?.focus({ preventScroll: true });
+      boxTeam = boxWeek = null;
+    });
+    window.addEventListener("hashchange", () => {
+      if (box.open && (!root.classList.contains("active") || panel.hidden)) box.close();
+    });
+  }
+
+  function openBox(id) {
+    boxTeam = id;
+    boxWeek = null;
+    box.querySelector("img").src = TEAMS[id].logo;
+    box.querySelector("#scl-box-name").textContent = TEAMS[id].name;
+    // A tie can temporarily empty the eliminated group and shorten the page.
+    root.style.minHeight = root.getBoundingClientRect().height + "px";
+    box.showModal();
+    updateBox();
+    box.querySelector(".scl-box-scroll").scrollTop = 0;
+  }
+
+  function setText(node, text) {
+    if (node.textContent !== text) node.textContent = text;
+  }
+
+  function paintPlayers(body, ids, matchup, index, starting) {
+    // Retain table rows and the scroll container between score ticks.
+    while (body.rows.length > ids.length) body.deleteRow(-1);
+    ids.forEach((id, slot) => {
+      let row = body.rows[slot];
+      if (!row) {
+        row = body.insertRow();
+        row.insertCell();
+        row.insertCell();
+        row.insertCell();
+      }
+      const empty = !id || id === "0";
+      const entry = index?.[id];
+      const defense = /^[A-Z]{2,3}$/.test(id);
+      const name = entry?.[2] || (defense ? id + " Defense" :
+        pendingPlayers ? "Loading…" : "Player #" + id);
+      const byId = matchup.players_points?.[id];
+      const score = Number.isFinite(byId) ? byId : starting ? matchup.starters_points?.[slot] : null;
+      const points = !empty && Number.isFinite(score) ? score.toFixed(2) : "—";
+      const cell = row.cells[2];
+      const changed = row.dataset.player === id && cell.textContent !== points &&
+        points !== "—" && cell.textContent !== "—";
+      if (row.dataset.player !== id) {
+        cell.getAnimations?.().forEach(animation => animation.cancel());
+        row.dataset.player = id;
+      }
+      setText(row.cells[0], empty ? "—" : entry?.[1] || (defense ? "DEF" : "—"));
+      setText(row.cells[1], empty ? "Empty slot" : name);
+      setText(cell, points);
+      cell.classList.toggle("scl-box-muted", points === "0.00" || points === "—");
+      if (changed && !reducedMotion.matches && cell.animate) {
+        cell.animate([{ backgroundColor: "#b6f5d0" }, { backgroundColor: "transparent" }],
+          { duration: 1100, easing: "ease-out" });
+      }
+    });
+  }
+
+  function paintBox(round, team, index) {
+    const scroll = box.querySelector(".scl-box-scroll");
+    const bench = box.querySelector("details");
+    const message = box.querySelector(".scl-box-message");
+    const [starters, reserves] = box.querySelectorAll("tbody");
+    if (boxWeek !== round?.week) {
+      boxWeek = round?.week;
+      starters.replaceChildren();
+      reserves.replaceChildren();
+      bench.open = false;
+      scroll.scrollTop = 0;
+    }
+    setText(box.querySelector("#scl-box-week"), round ? "Week " + round.week + " · Box score" : "Box score");
+    setText(box.querySelector(".scl-box-total strong"), team ? (team.cents / 100).toFixed(2) : "—");
+    const lineup = team?.starters;
+    const roster = team?.matchup.players;
+    const ready = Boolean(lineup?.length);
+    const status = !ready ? (team ? "Starting lineup unavailable" : "Waiting for lineup…") :
+      !Array.isArray(roster) ? "Bench unavailable" : "";
+    setText(message, status);
+    message.hidden = !status;
+    starters.closest("table").hidden = !ready;
+    bench.hidden = !ready || !Array.isArray(roster);
+    if (!ready) return;
+    const starterIds = lineup.map(id => String(id || "0"));
+    const benchIds = Array.isArray(roster) ? [...new Set(roster.filter(Boolean).map(String))]
+      .filter(id => id !== "0" && !starterIds.includes(id)) : [];
+    const top = scroll.scrollTop;
+    paintPlayers(starters, starterIds, team.matchup, index, true);
+    paintPlayers(reserves, benchIds, team.matchup, index, false);
+    setText(bench.querySelector(".scl-box-count"), "(" + benchIds.length + ")");
+    bench.hidden = !benchIds.length;
+    if (scroll.scrollTop !== top) scroll.scrollTop = top;
+  }
+
+  function updateBoxFeed() {
+    if (!box?.open) return;
+    const line = box.querySelector(".scl-box-feed");
+    line.dataset.state = feed.dataset.state;
+    setText(line, feed.textContent);
+  }
+
+  function updateBox() {
+    if (!box?.open) return;
+    const round = lastGood?.view;
+    const team = round?.ranked.find(item => item.id === boxTeam);
+    if (round && !team) return box.close();
+    updateBoxFeed();
+    // Use cached names immediately. Never wait on either metadata feed to
+    // show a score, and ignore late resolutions for a previous selection.
+    const lookup = playerLookup();
+    paintBox(round, team, players?.index);
+    if (!pendingPlayers) return;
+    lookup.then(index => {
+      if (box.open && team?.id === boxTeam && lastGood?.view === round)
+        paintBox(round, team, index);
+    });
   }
 
   // Only game status comes from ESPN. A zero-point starter is already playing
@@ -376,6 +520,7 @@
       "Positions are provisional until the round is final.";
     updateFranchiseRecords(result.records);
     if (ladderVisible()) updateRemaining(round);
+    updateBox();
   }
   function markStale() {
     feed.dataset.state = "stale";
@@ -383,6 +528,7 @@
       "Sleeper update unavailable · Last successful update " + timeLabel(lastGoodAt) :
       "Unable to reach Sleeper · Retrying automatically";
     if (!lastGood) note.textContent = "Scores have not been received yet.";
+    updateBoxFeed();
   }
   function refresh() {
     if (inFlight) return inFlight;

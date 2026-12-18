@@ -111,7 +111,7 @@
   <link rel="stylesheet" href="./season-stats-holder-grid-2026.css?v=20260924a" />
   <link rel="stylesheet" href="./winner-celebration-2026.css?v=20261208a" />
   <link rel="stylesheet" href="./scl-wordmark-2026.css?v=20261214crestonly" />
-  <link rel="stylesheet" href="./playoffs-2026.css?v=20261217jackpot" />
+  <link rel="stylesheet" href="./playoffs-2026.css?v=20261217box1" />
   <link rel="stylesheet" href="./feature-spacing-2026.css?v=20261214compact" />
   <link rel="stylesheet" href="./playoffs-archive.css?v=20261214minitrophy" />
 </head>
@@ -265,6 +265,38 @@
               <ul class="scl-ladder-list" id="scl-ladder-out-teams"></ul>
             </section>
           </section>
+          <dialog id="scl-box-score" aria-labelledby="scl-box-name scl-box-week">
+            <div class="scl-box-sheet">
+              <div class="scl-box-head">
+                <span class="logo-dot"><img class="logo-img" alt=""></span>
+                <div>
+                  <div id="scl-box-week"></div>
+                  <h3 id="scl-box-name"></h3>
+                </div>
+                <div class="scl-box-total"><strong>—</strong> PTS</div>
+                <button type="button" aria-label="Close box score" autofocus>
+                  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                    <path d="M3 3L15 15M15 3L3 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="scl-box-scroll" tabindex="0" role="region" aria-label="Roster and fantasy points">
+                <p class="scl-box-message" hidden></p>
+                <table aria-label="Starting lineup">
+                  <thead><tr><th scope="col">Pos</th><th scope="col">Starting lineup</th><th scope="col">Pts</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+                <details>
+                  <summary>Bench <span class="scl-box-count"></span><span class="scl-box-excluded">Excluded from total</span></summary>
+                  <table aria-label="Bench">
+                    <thead><tr><th scope="col">Pos</th><th scope="col">Player</th><th scope="col">Pts</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </details>
+              </div>
+              <div class="scl-box-feed"></div>
+            </div>
+          </dialog>
         </div>
         <div id="playoffs-panel-2025" role="region" aria-label="2025 playoffs" hidden>
           <section class="scl-archive-bracket" aria-label="2025 playoff bracket">
@@ -457,6 +489,6 @@
 <script src="./champion-trophy-3d.js?v=20260903f"></script>
 <script src="./season-schedule-modal-2026.js?v=20260915w1"></script>
 <script src="./winner-celebration-2026.js?v=20261217gameday"></script>
-<script src="./playoffs-2026-live.js?v=20261217jackpot"></script>
+<script src="./playoffs-2026-live.js?v=20261217box1"></script>
 </body>
 </html>
