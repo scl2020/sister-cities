@@ -228,7 +228,7 @@
 /* 2026 weekly box score. Keep the team total and update time in view. */
 html:has(#scl-box-score[open]) { overflow:hidden; overflow-anchor:none; }
 #scl-box-score {
-  width:min(404px,calc(100vw - 28px)); max-width:none; max-height:none;
+  width:clamp(280px,82vw,404px); max-width:calc(100vw - 32px); max-height:none;
   margin:auto; padding:0; border:0; border-radius:12px; overflow:hidden;
   background:#fff; color:#102942; box-shadow:0 16px 55px #00162a66;
   font:500 14px/1.25 Inter,system-ui,sans-serif; text-align:left;
@@ -301,12 +301,25 @@ html:has(#scl-box-score[open]) { overflow:hidden; overflow-anchor:none; }
   border-radius:50%; background:#168353; margin:0 6px 1px 0;
 }
 #scl-box-score .scl-box-feed[data-state="stale"] { color:#903e18; }
-@media(max-width:360px) {
-  #scl-box-score .scl-box-head { gap:7px; padding-left:11px; padding-right:3px; }
-  #scl-box-score .logo-dot { width:35px; height:35px; }
+@media(max-width:500px) {
+  #scl-box-score .scl-box-head { gap:7px; padding:8px 4px 8px 12px; }
+  #scl-box-score .logo-dot { width:36px; height:36px; }
+  #scl-box-name { font-size:24px; }
+  #scl-box-score :is(th,td) { padding-block:4px; }
+  #scl-box-score :is(th,td):first-child { width:50px; padding-left:13px; }
+  #scl-box-score :is(th,td):last-child { width:70px; padding-right:13px; }
+  #scl-box-score summary { min-height:38px; padding-inline:13px; }
+  #scl-box-score .scl-box-feed { padding:7px; }
+}
+@media(max-width:400px) {
+  #scl-box-score .scl-box-head { gap:5px; padding-left:10px; padding-right:3px; }
   #scl-box-name { font-size:22px; }
   #scl-box-week { letter-spacing:.7px; }
   #scl-box-score .scl-box-total strong { font-size:26px; }
+}
+@media(max-width:360px) {
+  #scl-box-score .logo-dot { width:32px; height:32px; }
+  #scl-box-name { font-size:20px; }
   #scl-box-score :is(th,td):first-child { width:48px; padding-left:12px; }
   #scl-box-score :is(th,td):last-child { width:71px; padding-right:12px; }
   #scl-box-score td { font-size:13px; }
