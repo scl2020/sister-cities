@@ -508,7 +508,7 @@
   function render(result) {
     const round = result.view;
     // The heading can reflect a scored week before rollover. Advancement still waits for rollover.
-    title.textContent = "Week " + round.week + (result.lastScored >= round.week ? " Final" : " Live");
+    title.textContent = "Week " + round.week + " · " + (result.lastScored >= round.week ? "Final" : "Live");
     greenTitle.textContent = round.final && round.week === 17 ? "Champion" : "Advancing";
     paintLists(round.advancing, round.eliminated);
     paintChanges(round);
