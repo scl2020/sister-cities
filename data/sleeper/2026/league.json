@@ -68,10 +68,10 @@
   "avatar": "3a49adee54d1b04c9f3762386357a2e0",
   "company_id": null,
   "league_id": "1388938049026535424",
-  "sport": "nfl",
-  "season_type": "regular",
-  "season": "2026",
   "shard": 37,
+  "season": "2026",
+  "season_type": "regular",
+  "sport": "nfl",
   "scoring_settings": {
     "sack": 1,
     "qb_hit": 0,
@@ -235,6 +235,8 @@
   "draft_id": "1388938049043320832",
   "previous_league_id": "1257104280452599808",
   "bracket_id": 1438811672704716800,
+  "bracket_overrides_id": null,
+  "group_id": null,
   "roster_positions": [
     "QB",
     "RB",
@@ -252,8 +254,6 @@
     "BN",
     "BN"
   ],
-  "bracket_overrides_id": null,
-  "group_id": null,
   "loser_bracket_id": 1438811672717299700,
   "loser_bracket_overrides_id": null,
   "total_rosters": 10
