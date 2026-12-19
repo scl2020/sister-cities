@@ -79,15 +79,6 @@ html.scl-crios #tab-h2h .h2h-shell {
   letter-spacing:1.5px;
 }
 
-/* Winner poster: one centered league crest, matching the Playoffs 88/600 scale. */
-#scl-winner-celebration .scl-winner-brand {
-  width:100%; justify-content:center; gap:0; flex:0 0 auto;
-}
-#scl-winner-celebration .scl-winner-brand img {
-  display:block; width:5.4em; height:5.4em;
-  width:14.666667cqw; height:14.666667cqw;
-  object-fit:contain; flex:0 0 auto;
-}
 @media(max-width:720px){
   #tab-h2h .h2h-brand,
   html.scl-crios #tab-h2h .h2h-brand {

@@ -1,4 +1,4 @@
-/* SCL PLAYOFFS — dedicated tab and 2026 launch poster.
+/* SCL PLAYOFFS — dedicated tab and live ladder.
    Header dimensions mirror the current H2H blue card; all rules are scoped. */
 #tab-playoffs .scl-playoffs-shell {
   position:relative; isolation:isolate; min-height:620px;
@@ -320,72 +320,6 @@ html:has(#scl-box-score[open]) { overflow:hidden; overflow-anchor:none; }
   #scl-box-score summary { min-height:32px; gap:4px; padding-inline:10px; }
   #scl-box-score .scl-box-excluded { font-size:10px; }
   #scl-box-score .scl-box-feed { font-size:10px; padding:5px; }
-}
-
-/* Cinematic square poster. Use the original winner entrance keyframes. */
-html.scl-playoffs-open, html.scl-playoffs-open body { overflow:hidden; }
-#scl-playoffs-launch {
-  position:fixed; inset:0; box-sizing:border-box; margin:0; padding:0;
-  width:100%; height:100%; max-width:none; max-height:none; border:0;
-  color:#fff; background:transparent; overflow:hidden; isolation:isolate;
-  font-family:Inter,system-ui,sans-serif;
-}
-#scl-playoffs-launch:not([open]) { display:none; }
-#scl-playoffs-launch[open] { display:grid; place-items:center; }
-#scl-playoffs-launch::backdrop { background:rgba(4,9,17,.84); }
-#scl-playoffs-launch .scl-playoffs-poster {
-  position:relative; isolation:isolate; overflow:hidden;
-  width:min(88vw,80vh,650px); width:min(88vw,80dvh,650px); aspect-ratio:1;
-  container-type:inline-size; border-radius:8px; border:1px solid #587a99;
-  border-bottom:3px solid #c52228;
-  background:#071a32;
-  box-shadow:0 24px 80px #000b,0 0 45px #1a69ae55;
-  transform-origin:center;
-}
-#scl-playoffs-launch.is-playing .scl-playoffs-poster {
-  animation:scl-winner-entrance 5s cubic-bezier(.16,1,.3,1) both;
-}
-/* A single vector composition has no intrinsic grid sizing or HTML image
-   inheritance. All artwork scales together and cannot overflow its own slot. */
-#scl-playoffs-launch .scl-playoffs-art {
-  position:absolute; inset:0; display:block; width:100%; height:100%;
-  pointer-events:none; overflow:hidden;
-}
-#scl-playoffs-launch .scl-playoffs-close {
-  position:absolute; z-index:3; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right));
-  width:48px; height:48px; display:grid; place-items:center;
-  border:1px solid #ffffff99; border-radius:50%; background:#0b0b0d; color:white;
-  cursor:pointer; font:400 34px/1 system-ui,sans-serif; padding:0; box-shadow:0 4px 16px #0006;
-}
-#scl-playoffs-launch .scl-playoffs-close:focus-visible { outline:3px solid #e1edff; outline-offset:4px; }
-@media(prefers-reduced-motion:reduce) {
-  #scl-playoffs-launch.is-playing .scl-playoffs-poster { animation:none; }
-}
-
-/* Stadium floodlights: gentle alternating sweeps behind the foreground artwork.
-   Run only while the announcement is open, independent of its 5s entrance. */
-#scl-playoffs-launch .scl-playoffs-beam {
-  transform-box:view-box;
-}
-#scl-playoffs-launch .scl-playoffs-beam-left { transform-origin:56px 40px; }
-#scl-playoffs-launch .scl-playoffs-beam-right { transform-origin:544px 40px; }
-#scl-playoffs-launch[open] .scl-playoffs-beam-left {
-  animation:scl-playoff-light-left 3.2s ease-in-out infinite alternate;
-}
-#scl-playoffs-launch[open] .scl-playoffs-beam-right {
-  animation:scl-playoff-light-right 3.2s ease-in-out -.45s infinite alternate;
-}
-@keyframes scl-playoff-light-left {
-  from { transform:rotate(-14deg); opacity:.86; }
-  to   { transform:rotate(16deg); opacity:1; }
-}
-@keyframes scl-playoff-light-right {
-  from { transform:rotate(14deg); opacity:.86; }
-  to   { transform:rotate(-16deg); opacity:1; }
-}
-@media(prefers-reduced-motion:reduce) {
-  #scl-playoffs-launch[open] .scl-playoffs-beam-left,
-  #scl-playoffs-launch[open] .scl-playoffs-beam-right { animation:none; }
 }
 
 /* Live feed: keep the original two-section ladder, with explicit freshness. */
