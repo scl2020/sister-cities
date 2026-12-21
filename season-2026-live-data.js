@@ -301,7 +301,13 @@
   function matchupTeams(item){ return item ? [item.game.left, item.game.right] : []; }
   function matchupWeek(item){ return item ? `Week ${item.game.week}` : null; }
 
-  const partialSeason = completedWeek < REGULAR_SEASON_WEEKS;
+  // A Week 14 entry alone isn't enough. Each team needs one result per
+  // regular-season week, in the week order established by buildRecords().
+  const partialSeason = completedWeek !== REGULAR_SEASON_WEEKS ||
+    Array.from(records.values()).some(({ results }) =>
+      results.length !== REGULAR_SEASON_WEEKS ||
+      results.some((result, index) => result.week !== index + 1)
+    );
   const bestRecordRows = Array.from(records.values()).filter(r => bestRecord.teams.includes(r.teamId));
   const worstRecordRows = Array.from(records.values()).filter(r => worstRecord.teams.includes(r.teamId));
   const bestRecordDisplay = bestRecordRows.length ? recordLabel(bestRecordRows[0]) : "—";
@@ -328,6 +334,8 @@
     seasons[SEASON].standings = standings;
     seasons[SEASON].seasonStats = seasonStats;
     seasons[SEASON].completedWeek = completedWeek;
+    // Release final seeds, records and playoff berths to the Franchise Hub.
+    seasons[SEASON].inProgress = partialSeason;
   }
 
   // During an active season, final-season-only metrics (record, cumulative PF,

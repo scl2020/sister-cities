@@ -60,7 +60,7 @@ function franchiseMetric2026(label, value, yearsMarkup = "") {
 
 // =====================
 // ALL-TIME W-L RECORDS
-// Regular season: validated Sleeper H2H matrix, Weeks 1-14, 2021-2025.
+// Regular season: validated Sleeper H2H matrix, Weeks 1-14, including 2026.
 // Playoffs: user-verified Weeks 15-17 results, 2021-2025. First-round byes
 // are not games and therefore do not count as a win or a loss.
 // Historical identities are mapped to their current franchise IDs.
@@ -117,12 +117,11 @@ function franchiseRegularSeasonRecord2026(teamId) {
     return { wins, losses };
   }
 
-  // Safe fallback if the H2H data file ever fails to load: sum archived season records.
+  // Include the current regular season even if the H2H data fails to load.
   let wins = 0;
   let losses = 0;
 
   Object.keys(seasons).map(Number).forEach(year => {
-    if (year < 2021 || year > 2025) return;
     const row = seasons[year]?.standings?.find(entry => entry.teamId === teamId);
     if (!row || !row.record) return;
 
