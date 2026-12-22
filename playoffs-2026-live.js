@@ -51,6 +51,15 @@
     };
   }
 
+  // SCL confirmed Round 1 independently of Sleeper's bracket and rollover.
+  // Rebuild from this result on every refresh so each team gets one decision.
+  function recordsAfterWeek15(round) {
+    return Object.fromEntries([
+      ...round.advancing.map(({ id }) => [id, { wins: 1, losses: 0 }]),
+      ...round.eliminated.map(({ id }) => [id, { wins: 0, losses: 1 }])
+    ]);
+  }
+
   function scoredRound(eligible, data, week) {
     if (!Array.isArray(data)) throw new Error("Invalid score response");
     const ranked = eligible.map(team => {
@@ -126,21 +135,19 @@
     const data = await Promise.all(Array.from({ length: maxWeek - 14 }, (_, i) =>
       liveJson(ENDPOINT + "/matchups/" + (i + 15))
     ));
-    const records = Object.fromEntries(QUALIFIED.map(team => [team.id, { wins: 0, losses: 0 }]));
-    let eligible = QUALIFIED;
-    let view = null, week15;
-    for (let week = 15; week <= maxWeek; week++) {
+    const week15 = confirmedWeek15(scoredRound(QUALIFIED, data[0], 15).ranked);
+    const records = recordsAfterWeek15(week15);
+    let eligible = week15.advancing;
+    let view = week15;
+    // Only subsequent rounds still need to be resolved from live scores.
+    for (let week = 16; week <= maxWeek; week++) {
       let round = scoredRound(eligible, data[week - 15], week);
-      if (week === 15) {
-        week15 = confirmedWeek15(round.ranked);
-        round = week15;
-      }
       // Do not use matchup_id, winners_bracket, NFL kickoff times, or the
       // provider's H2H results. A leg must be fully scored and rolled over
       // before SCL awards a round win/loss.
       const final = lastScored >= week && (leg > week || league.status === "complete");
       if (!final) {
-        view = week === 15 ? week15 : { ...round, final: false, waiting: false };
+        view = { ...round, final: false, waiting: false };
         break;
       }
       const resolved = resolveFinal(round);
@@ -582,7 +589,10 @@
   function hubVisible() {
     return !document.hidden && document.getElementById("tab-franchise")?.classList.contains("active");
   }
-  paintLists(confirmedWeek15(QUALIFIED));
+  // The Hub can show confirmed results before the first Sleeper request.
+  const roundOne = confirmedWeek15(QUALIFIED);
+  updateFranchiseRecords(recordsAfterWeek15(roundOne));
+  paintLists(roundOne);
   const tab = document.querySelector('.site-tab-nav [data-tab="playoffs"]');
   tab?.addEventListener("click", () => { if (ladderVisible()) refresh(); });
   document.querySelectorAll("[data-playoffs-year]").forEach(button => {
