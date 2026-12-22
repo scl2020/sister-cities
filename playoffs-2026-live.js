@@ -20,6 +20,8 @@
   // Commissioner-confirmed Week 15 exits, in ladder order. Scores and
   // lineup cards still come from the corresponding Sleeper matchup.
   const WEEK15_OUT = ["snorlax", "daddytate"];
+  // Keep the Week 15 final on the ladder until SCL requests the Week 16 switch.
+  const HOLD_WEEK_15_FINAL = true;
   // Only populate following commissioner confirmation, if a cutoff tie needs
   // resolving. Values are the complete list of advancing franchise IDs.
   const COMMISSIONER_ADVANCERS = {};
@@ -31,17 +33,15 @@
   const greenTitle = document.getElementById("scl-ladder-safe-title");
   const green = document.getElementById("scl-ladder-safe-teams");
   const red = document.getElementById("scl-ladder-out-teams");
-  const outLabel = document.getElementById("scl-week15-label");
   const archive = document.getElementById("scl-week15-archive");
   const archivedTeams = document.getElementById("scl-week15-teams");
   const box = document.getElementById("scl-box-score");
   if (!root || !panel || !title || !feed || !note || !greenTitle || !green || !red ||
-      !outLabel || !archive || !archivedTeams || typeof teamPill !== "function") return;
+      !archive || !archivedTeams || typeof teamPill !== "function") return;
 
   const rows = new Map();
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let lastGood = null, lastGoodAt = null, inFlight = null;
-  let week16Started = false;
 
   function confirmedWeek15(ranked) {
     return {
@@ -121,7 +121,8 @@
     if (!Number.isInteger(leg) || leg < 15 || !Number.isInteger(lastScored)) {
       throw new Error("Playoff week not confirmed");
     }
-    const maxWeek = league.status === "complete" ? 17 : Math.min(leg, 17);
+    const latestWeek = league.status === "complete" ? 17 : Math.min(leg, 17);
+    const maxWeek = HOLD_WEEK_15_FINAL ? 15 : latestWeek;
     const data = await Promise.all(Array.from({ length: maxWeek - 14 }, (_, i) =>
       liveJson(ENDPOINT + "/matchups/" + (i + 15))
     ));
@@ -152,16 +153,6 @@
       round.eliminated.forEach(team => records[team.id].losses++);
       view = { ...round, final: true, waiting: false };
       eligible = round.advancing;
-    }
-    // Sleeper can roll over several days before kickoff. Keep the completed
-    // ladder visible until kickoff or the first Week 16 score, whichever
-    // arrives first. The schedule check never blocks a score refresh.
-    if (view.week === 16 && lastScored < 16 && !week16Started) {
-      if (!view.allZero) week16Started = true;
-      else {
-        view = week15;
-        if (ladderVisible()) gameStates(16).catch(error => console.warn("SCL kickoff tracking:", error));
-      }
     }
     return { view, records, lastScored, week15 };
   }
@@ -264,8 +255,6 @@
   function paintLists(round, week15) {
     const { advancing, eliminated, week } = round;
     const archived = week === 16 ? week15.eliminated : [];
-    const week15List = week === 15 ? red : archivedTeams;
-    if (week15List.previousElementSibling !== outLabel) week15List.before(outLabel);
     archive.hidden = week !== 16;
     red.classList.toggle("scl-week15-out", week === 15);
     const old = new Map([...rows].filter(([, r]) => r.isConnected)
@@ -482,7 +471,6 @@
       const game = event.competitions?.[0];
       const status = event.status?.type || game?.status?.type;
       if (!["pre","in","post"].includes(status?.state)) continue;
-      if (week === 16 && (status.state === "in" || status.state === "post")) week16Started = true;
       const upcoming = status.state === "pre" && !/CANCELED|CANCELLED/.test(status.name);
       if (upcoming) {
         // Stay on the 10s cadence around kickoff. Between games revisit the
