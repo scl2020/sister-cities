@@ -216,39 +216,22 @@
 
 /* The same two rows move below both live groups when Week 16 begins. */
 #tab-playoffs #scl-week15-label {
-  display:flex; align-items:center; gap:7px; color:#d0ddeb;
+  display:flex; align-items:center; justify-content:flex-start; gap:7px;
+  margin:12px 0 0; color:#e1e5ea; text-align:left;
   font:700 15px/1.1 "Barlow Condensed",Inter,sans-serif;
   text-transform:uppercase; letter-spacing:1.2px;
 }
 #tab-playoffs #scl-week15-label svg { color:#ff515d; flex:none; }
 #tab-playoffs #scl-week15-archive { margin-top:22px; }
 #tab-playoffs #scl-week15-archive[hidden] { display:none; }
-#tab-playoffs .scl-week15-out {
-  gap:0; border:1px solid rgba(177,206,225,.25); border-radius:8px;
-  background:linear-gradient(95deg,#172f48,#112940);
-  overflow:hidden; position:relative;
-}
-#tab-playoffs .scl-week15-out::before {
-  content:""; position:absolute; inset:0 44px 0 auto; width:52px;
-  transform:skewX(-30deg); pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(157,182,206,.04) 72%,transparent 72% 78%,
-    rgba(157,182,206,.06) 78% 89%,transparent 89% 94%,rgba(157,182,206,.08) 94%);
-}
 #tab-playoffs .scl-week15-out .scl-ladder-row {
-  position:relative; grid-template-columns:1fr auto; min-height:48px;
-  padding:7px 12px; border:0; border-radius:0; background:transparent;
+  grid-template-columns:minmax(0,1fr) auto;
+  background:#515459; border-color:#777b81; border-left:3px solid #b9bdc2;
 }
-#tab-playoffs .scl-week15-out .scl-ladder-row + .scl-ladder-row::before {
-  content:""; position:absolute; top:0; left:12px; right:12px;
-  height:1px; background:rgba(179,202,224,.16);
-}
-#tab-playoffs .scl-week15-out .scl-ladder-team { gap:10px; }
-#tab-playoffs .scl-week15-out .logo-dot {
-  width:30px; height:30px; flex-basis:30px; filter:grayscale(1); opacity:.86;
-}
-#tab-playoffs .scl-week15-out .team-pill-text { color:#c2d1e0; font-size:13px; font-weight:550; }
-#tab-playoffs .scl-week15-out .scl-ladder-points { font-size:21px; color:#c2d1e0; }
-#tab-playoffs .scl-week15-out .scl-ladder-unit { color:#a2b5c9; }
+#tab-playoffs .scl-week15-out .logo-dot { filter:grayscale(1); }
+#tab-playoffs .scl-week15-out .team-pill-text,
+#tab-playoffs .scl-week15-out .scl-ladder-points { color:#e6e7e9; }
+#tab-playoffs .scl-week15-out .scl-ladder-unit { color:#d2d4d7; }
 #tab-playoffs .scl-week15-out .scl-ladder-change,
 #tab-playoffs .scl-week15-out .scl-ladder-remaining,
 #scl-week15-archive .scl-ladder-score { display:none; }

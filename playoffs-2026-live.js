@@ -31,13 +31,12 @@
   const greenTitle = document.getElementById("scl-ladder-safe-title");
   const green = document.getElementById("scl-ladder-safe-teams");
   const red = document.getElementById("scl-ladder-out-teams");
-  const outBand = document.getElementById("scl-ladder-out-title")?.parentElement;
   const outLabel = document.getElementById("scl-week15-label");
   const archive = document.getElementById("scl-week15-archive");
   const archivedTeams = document.getElementById("scl-week15-teams");
   const box = document.getElementById("scl-box-score");
   if (!root || !panel || !title || !feed || !note || !greenTitle || !green || !red ||
-      !outBand || !outLabel || !archive || !archivedTeams || typeof teamPill !== "function") return;
+      !outLabel || !archive || !archivedTeams || typeof teamPill !== "function") return;
 
   const rows = new Map();
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -265,11 +264,8 @@
   function paintLists(round, week15) {
     const { advancing, eliminated, week } = round;
     const archived = week === 16 ? week15.eliminated : [];
-    const labelParent = week === 15 ? outBand : archive;
-    if (outLabel.parentElement !== labelParent) {
-      if (week === 15) outBand.append(outLabel);
-      else archive.prepend(outLabel);
-    }
+    const week15List = week === 15 ? red : archivedTeams;
+    if (week15List.previousElementSibling !== outLabel) week15List.before(outLabel);
     archive.hidden = week !== 16;
     red.classList.toggle("scl-week15-out", week === 15);
     const old = new Map([...rows].filter(([, r]) => r.isConnected)
