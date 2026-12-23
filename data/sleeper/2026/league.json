@@ -68,10 +68,6 @@
   "avatar": "3a49adee54d1b04c9f3762386357a2e0",
   "company_id": null,
   "league_id": "1388938049026535424",
-  "sport": "nfl",
-  "season_type": "regular",
-  "season": "2026",
-  "shard": 37,
   "scoring_settings": {
     "sack": 1,
     "qb_hit": 0,
@@ -222,6 +218,10 @@
     "st_ff": 0.5,
     "idp_tkl_ast": 0
   },
+  "season": "2026",
+  "season_type": "regular",
+  "sport": "nfl",
+  "shard": 37,
   "last_message_id": "1440570218014330880",
   "last_author_avatar": null,
   "last_author_display_name": "sys",
