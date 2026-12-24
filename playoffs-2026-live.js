@@ -17,11 +17,30 @@
     { id: "daddytate", roster: 4 } // Team Spidey
   ];
   const ADVANCE = { 15: 4, 16: 2, 17: 1 };
-  // Commissioner-confirmed Week 15 exits, in ladder order. Scores and
-  // lineup cards still come from the corresponding Sleeper matchup.
+  // SCL chooses when a round opens or becomes official. A Sleeper bracket
+  // rollover alone must not switch to the championship or award a decision.
+  const SCL_ROUND = { week: 16, final: false };
   const WEEK15_OUT = ["snorlax", "daddytate"];
-  // Keep the Week 15 final on the ladder until SCL requests the Week 16 switch.
-  const HOLD_WEEK_15_FINAL = true;
+  // Final order and both eliminated teams' box scores from data/sleeper/2026/week-15.json.
+  // This snapshot stays fixed even if their Sleeper rosters change.
+  const WEEK15_FINAL = [
+    { roster_id: 2, points: 168.76 },
+    { roster_id: 5, points: 136.54 },
+    { roster_id: 3, points: 131.16 },
+    { roster_id: 1, points: 122.48 },
+    {
+      roster_id: 10, points: 110.04,
+      starters: ["4984","12490","9509","2449","7569","8131","8132","6786","7839","MIN"],
+      players: ["11584","12469","12490","12506","13279","2449","4984","6786","7569","7839","8131","8132","9509","9758","MIN"],
+      players_points: {"2449":9.9,"4984":40.54,"6786":3.1,"7569":6.2,"7839":10,"8131":4,"8132":5.9,"9509":10,"9758":10.9,"11584":0,"12469":7.2,"12490":13.4,"12506":18.4,"13279":3.6,"MIN":7}
+    },
+    {
+      roster_id: 4, points: 108.02,
+      starters: ["12524","4034","13345","8146","9487","7694","8111","3271","11792","SEA"],
+      players: ["11792","12512","12517","12524","12718","13281","13345","13414","3271","4034","7523","7694","8111","8146","9487","SEA"],
+      players_points: {"3271":1.4,"4034":24.7,"7523":0,"7694":17,"8111":5.2,"8146":15.7,"9487":5.8,"11792":7,"12512":0,"12517":0,"12524":4.02,"12718":13.9,"13281":5.8,"13345":16.2,"13414":9.1,"SEA":11}
+    }
+  ];
   // Only populate following commissioner confirmation, if a cutoff tie needs
   // resolving. Values are the complete list of advancing franchise IDs.
   const COMMISSIONER_ADVANCERS = {};
@@ -121,32 +140,15 @@
   const liveJson = url => getJson(url + "?scl_live=" + Date.now());
 
   async function snapshot() {
-    const league = await liveJson(ENDPOINT);
-    if (String(league?.season) !== "2026" || String(league?.league_id) !== LEAGUE) {
-      throw new Error("Unexpected league response");
-    }
-    const leg = league.settings?.leg;
-    const lastScored = league.settings?.last_scored_leg;
-    if (!Number.isInteger(leg) || leg < 15 || !Number.isInteger(lastScored)) {
-      throw new Error("Playoff week not confirmed");
-    }
-    const latestWeek = league.status === "complete" ? 17 : Math.min(leg, 17);
-    const maxWeek = HOLD_WEEK_15_FINAL ? 15 : latestWeek;
-    const data = await Promise.all(Array.from({ length: maxWeek - 14 }, (_, i) =>
-      liveJson(ENDPOINT + "/matchups/" + (i + 15))
-    ));
-    const week15 = confirmedWeek15(scoredRound(QUALIFIED, data[0], 15).ranked);
-    const records = recordsAfterWeek15(week15);
-    let eligible = week15.advancing;
-    let view = week15;
-    // Only subsequent rounds still need to be resolved from live scores.
-    for (let week = 16; week <= maxWeek; week++) {
-      let round = scoredRound(eligible, data[week - 15], week);
-      // Do not use matchup_id, winners_bracket, NFL kickoff times, or the
-      // provider's H2H results. A leg must be fully scored and rolled over
-      // before SCL awards a round win/loss.
-      const final = lastScored >= week && (leg > week || league.status === "complete");
-      if (!final) {
+    // One Week 16 request supplies all four totals, starters and benches.
+    // Only teams that survived the previous SCL round can enter the scoring loop.
+    const records = recordsAfterWeek15(roundOne);
+    let eligible = roundOne.advancing;
+    let view;
+    for (let week = 16; week <= SCL_ROUND.week; week++) {
+      const data = await liveJson(ENDPOINT + "/matchups/" + week);
+      let round = scoredRound(eligible, data, week);
+      if (week === SCL_ROUND.week && !SCL_ROUND.final) {
         view = { ...round, final: false, waiting: false };
         break;
       }
@@ -161,7 +163,7 @@
       view = { ...round, final: true, waiting: false };
       eligible = round.advancing;
     }
-    return { view, records, lastScored, week15 };
+    return { view, records };
   }
 
   function getRow(team) {
@@ -169,24 +171,28 @@
       const row = document.createElement("li");
       row.className = "scl-ladder-row";
       row.dataset.teamId = team.id;
-      row.innerHTML = teamPill(team.id, "scl-ladder-team") +
-        '<span class="scl-ladder-change"><span class="scl-ladder-roll" aria-hidden="true"></span>' +
-          '<span aria-live="polite" aria-atomic="true"></span></span>' +
-        '<div class="scl-ladder-score"><span class="scl-ladder-points">—</span><span class="scl-ladder-unit">PTS</span></div>';
-      const name = row.querySelector(".team-pill-text");
-      const identity = document.createElement("span");
-      identity.className = "scl-ladder-identity";
-      name.replaceWith(identity);
-      const remaining = document.createElement("span");
-      remaining.className = "scl-ladder-remaining";
-      remaining.title = "Starters yet to play";
-      identity.append(name, remaining);
+      const archived = WEEK15_OUT.includes(team.id);
+      row.innerHTML = teamPill(team.id, "scl-ladder-team");
+      if (!archived) {
+        row.insertAdjacentHTML("beforeend",
+          '<span class="scl-ladder-change"><span class="scl-ladder-roll" aria-hidden="true"></span>' +
+            '<span aria-live="polite" aria-atomic="true"></span></span>' +
+          '<div class="scl-ladder-score"><span class="scl-ladder-points">—</span><span class="scl-ladder-unit">PTS</span></div>');
+        const name = row.querySelector(".team-pill-text");
+        const identity = document.createElement("span");
+        identity.className = "scl-ladder-identity";
+        name.replaceWith(identity);
+        const remaining = document.createElement("span");
+        remaining.className = "scl-ladder-remaining";
+        remaining.title = "Starters yet to play";
+        identity.append(name, remaining);
+      }
       if (box?.showModal) {
         const logo = row.querySelector(".logo-dot");
         const button = document.createElement("button");
         button.type = "button";
         button.className = "scl-box-open";
-        button.title = "View " + TEAMS[team.id].name + " box score";
+        button.title = "View " + TEAMS[team.id].name + (archived ? " final Week 15" : "") + " box score";
         button.setAttribute("aria-label", button.title);
         button.setAttribute("aria-haspopup", "dialog");
         button.setAttribute("aria-controls", box.id);
@@ -259,15 +265,12 @@
     try { sessionStorage.setItem(changesKey, JSON.stringify(changes)); } catch (_) {}
   }
 
-  function paintLists(round, week15) {
-    const { advancing, eliminated, week } = round;
-    const archived = week === 16 ? week15.eliminated : [];
-    archive.hidden = week !== 16;
-    red.classList.toggle("scl-week15-out", week === 15);
-    const old = new Map([...rows].filter(([, r]) => r.isConnected)
+  function paintLists(round) {
+    const { advancing, eliminated } = round;
+    const old = new Map([...rows].filter(([id, r]) => !WEEK15_OUT.includes(id) && r.isConnected)
       .map(([id, r]) => [id, r.getBoundingClientRect()]));
-    const active = new Set([...advancing, ...eliminated, ...archived].map(team => team.id));
-    for (const [id, row] of rows) if (!active.has(id)) row.remove();
+    const active = new Set([...advancing, ...eliminated].map(team => team.id));
+    for (const [id, row] of rows) if (!WEEK15_OUT.includes(id) && !active.has(id)) row.remove();
     function paint(list, teams) {
       teams.forEach((team, index) => {
         const row = getRow(team);
@@ -280,7 +283,6 @@
     // A row moved between groups retains its identity and animates from its old position.
     paint(green, advancing);
     paint(red, eliminated);
-    paint(archivedTeams, archived);
     if (!reducedMotion.matches && root.classList.contains("active") && !panel.hidden) {
       for (const [id, row] of rows) {
         const before = old.get(id);
@@ -336,7 +338,10 @@
     box.addEventListener("close", () => {
       if (box.open) return;
       root.style.removeProperty("min-height");
-      if (ladderVisible()) rows.get(boxTeam)?.querySelector(".scl-box-open")?.focus({ preventScroll: true });
+      // A queued close event must not take focus back from the next team's logo.
+      if (ladderVisible() && (document.activeElement === document.body || box.contains(document.activeElement))) {
+        rows.get(boxTeam)?.querySelector(".scl-box-open")?.focus({ preventScroll: true });
+      }
       boxTeam = boxWeek = null;
     });
     window.addEventListener("hashchange", () => {
@@ -435,7 +440,7 @@
   function updateBoxFeed() {
     if (!box?.open) return;
     const line = box.querySelector(".scl-box-feed");
-    if (lastGood?.view.week === 16 && WEEK15_OUT.includes(boxTeam)) {
+    if (WEEK15_OUT.includes(boxTeam)) {
       line.dataset.state = "final";
       setText(line, "Week 15 · Final");
       return;
@@ -446,8 +451,7 @@
 
   function updateBox() {
     if (!box?.open) return;
-    const round = lastGood?.view.week === 16 && WEEK15_OUT.includes(boxTeam)
-      ? lastGood.week15 : lastGood?.view;
+    const round = WEEK15_OUT.includes(boxTeam) ? roundOne : lastGood?.view;
     const team = round?.ranked.find(item => item.id === boxTeam);
     if (round && !team) return box.close();
     updateBoxFeed();
@@ -457,7 +461,7 @@
     paintBox(round, team, players?.index);
     if (!pendingPlayers) return;
     lookup.then(index => {
-      if (box.open && team?.id === boxTeam && (lastGood?.view === round || lastGood?.week15 === round))
+      if (box.open && team?.id === boxTeam && (lastGood?.view === round || round === roundOne))
         paintBox(round, team, index);
     });
   }
@@ -545,10 +549,10 @@
   }
   function render(result) {
     const round = result.view;
-    title.textContent = "Week " + round.week + " · " + (round.final || result.lastScored >= round.week ? "Final" : "Live");
+    title.textContent = "Week " + round.week + " · " + (round.final || round.waiting ? "Final" : "Live");
     greenTitle.textContent = round.final && round.week === 17 ? "Champion" : "Advancing";
-    paintLists(round, result.week15);
-    if (round.week !== 15) paintChanges(round);
+    paintLists(round);
+    paintChanges(round);
     feed.dataset.state = round.final ? "final" : "live";
     feed.textContent = (round.waiting ? "Awaiting tiebreak" : round.final ? "Final" : "Live from Sleeper") +
       " · Updated " + timeLabel(lastGoodAt);
@@ -556,7 +560,7 @@
       round.tied && !round.final && !round.allZero ? "Tie at the cutoff. Advancement is not yet determined." : "";
     updateFranchiseRecords(result.records);
     if (ladderVisible()) updateRemaining(round);
-    updateBox();
+    if (!WEEK15_OUT.includes(boxTeam)) updateBox();
   }
   function markStale() {
     feed.dataset.state = "stale";
@@ -564,7 +568,7 @@
       "Sleeper update unavailable · Last successful update " + timeLabel(lastGoodAt) :
       "Unable to reach Sleeper · Retrying automatically";
     if (!lastGood) note.textContent = "Scores have not been received yet.";
-    updateBoxFeed();
+    if (!WEEK15_OUT.includes(boxTeam)) updateBoxFeed();
   }
   function refresh() {
     if (inFlight) return inFlight;
@@ -589,10 +593,14 @@
   function hubVisible() {
     return !document.hidden && document.getElementById("tab-franchise")?.classList.contains("active");
   }
-  // The Hub can show confirmed results before the first Sleeper request.
-  const roundOne = confirmedWeek15(QUALIFIED);
+  // Render the four live placeholders separately from the two fixed Week 15 cards.
+  const roundOne = confirmedWeek15(scoredRound(QUALIFIED, WEEK15_FINAL, 15).ranked);
   updateFranchiseRecords(recordsAfterWeek15(roundOne));
-  paintLists(roundOne);
+  archive.hidden = SCL_ROUND.week !== 16;
+  if (!archive.hidden) {
+    archivedTeams.append(...roundOne.eliminated.map(getRow));
+    paintLists({ advancing: roundOne.advancing.map(({ id }) => ({ id })), eliminated: [] });
+  }
   const tab = document.querySelector('.site-tab-nav [data-tab="playoffs"]');
   tab?.addEventListener("click", () => { if (ladderVisible()) refresh(); });
   document.querySelectorAll("[data-playoffs-year]").forEach(button => {
