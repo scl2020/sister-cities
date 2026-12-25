@@ -88,6 +88,20 @@
   #tab-playoffs .scl-playoffs-year-options button { min-height:38px; font-size:15px; }
 }
 
+/* Tighten the 2026 header while retaining the full tap area and archive layouts. */
+#tab-playoffs:has(#playoffs-panel-2026:not([hidden])) .scl-playoffs-brand { margin-bottom:2px; }
+#tab-playoffs:has(#playoffs-panel-2026:not([hidden])) .scl-playoffs-year-picker { margin-bottom:6px; }
+#tab-playoffs:has(#playoffs-panel-2026:not([hidden])) .scl-playoffs-year-toggle {
+  position:relative; min-width:clamp(80px,11vw,88px); min-height:30px;
+  padding:4px 12px; gap:8px; font-size:clamp(13px,1.75vw,14px);
+}
+#tab-playoffs:has(#playoffs-panel-2026:not([hidden])) .scl-playoffs-year-toggle svg {
+  width:12px; height:12px;
+}
+#tab-playoffs:has(#playoffs-panel-2026:not([hidden])) .scl-playoffs-year-toggle::after {
+  content:""; position:absolute; inset:-8px 0;
+}
+
 /* SCL ladder — tonal blue with no nested outer card or seed labels. */
 #tab-playoffs .scl-ladder {
   width:100%; max-width:760px; margin:0 auto;
@@ -216,26 +230,26 @@
 
 /* The previous round sits lower and narrower than the two live groups. */
 #tab-playoffs #scl-week15-archive {
-  width:68%; max-width:480px; margin:clamp(54px,15vw,76px) auto 0;
+  width:72%; max-width:510px; margin:clamp(42px,12vw,60px) auto 0;
 }
 #tab-playoffs #scl-week15-archive[hidden] { display:none; }
 #tab-playoffs #scl-week15-label {
   display:flex; align-items:center; gap:6px;
   margin:0; color:#e1e5ea; text-align:left;
-  font:700 14px/1.1 "Barlow Condensed",Inter,sans-serif;
+  font:700 15px/1.1 "Barlow Condensed",Inter,sans-serif;
   text-transform:uppercase; letter-spacing:1.2px;
 }
-#tab-playoffs #scl-week15-label svg { color:#ff515d; flex:none; }
+#tab-playoffs #scl-week15-label svg { color:#ff515d; width:16px; height:16px; flex:none; }
 #tab-playoffs #scl-week15-teams { margin:6px 0 0; gap:5px; }
 #tab-playoffs #scl-week15-teams .scl-ladder-row {
-  grid-template-columns:minmax(0,1fr); min-height:40px; padding:5px 10px; border-radius:6px;
+  grid-template-columns:minmax(0,1fr); min-height:42px; padding:5px 10px; border-radius:6px;
   background:#515459; border-color:#777b81; border-left:3px solid #b9bdc2;
 }
 #tab-playoffs #scl-week15-teams .scl-ladder-team { gap:8px; }
 #tab-playoffs #scl-week15-teams .logo-dot {
-  filter:grayscale(1); width:26px; height:26px; flex-basis:26px;
+  filter:grayscale(1); width:28px; height:28px; flex-basis:28px;
 }
-#tab-playoffs #scl-week15-teams .team-pill-text { font-size:12px; color:#e6e7e9; }
+#tab-playoffs #scl-week15-teams .team-pill-text { font-size:13px; color:#e6e7e9; }
 
 /* Keep the existing crest footprint, with at least a 44px tap target. */
 #tab-playoffs .scl-box-open {
