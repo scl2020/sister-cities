@@ -66,12 +66,13 @@
     "daily_waivers_last_ran": 28
   },
   "avatar": "3a49adee54d1b04c9f3762386357a2e0",
-  "league_id": "1388938049026535424",
   "company_id": null,
-  "shard": 37,
-  "season": "2026",
-  "season_type": "regular",
+  "league_id": "1388938049026535424",
   "sport": "nfl",
+  "season_type": "regular",
+  "season": "2026",
+  "shard": 37,
+  "last_message_id": "1442362032732000256",
   "scoring_settings": {
     "sack": 1,
     "qb_hit": 0,
@@ -222,7 +223,6 @@
     "st_ff": 0.5,
     "idp_tkl_ast": 0
   },
-  "last_message_id": "1442362032732000256",
   "draft_id": "1388938049043320832",
   "last_author_avatar": "b319fdf8b7b5b0359d3c78622ba4d70c",
   "last_author_display_name": "samerkoneiber",
