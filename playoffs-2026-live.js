@@ -211,6 +211,7 @@
 
   // Animate only the visual overlay. The accessible value and team total
   // already contain the official change, even while the digits are rolling.
+  const counters = new WeakMap();
   function countChange(label, delta) {
     const roll = label.firstElementChild;
     const peak = Math.abs(delta) >= 1000 ? "scale(1.09)" : "scale(1.16)";
@@ -222,13 +223,18 @@
       { transform: "scale(.98)", offset: .93 },
       { transform: "scale(1)" }
     ], { duration: 960 });
+    counters.set(label, pop);
+    function finish() {
+      if (counters.get(label) !== pop) return;
+      counters.delete(label);
+      delete roll.dataset.count;
+    }
+    pop.oncancel = pop.onfinish = finish;
     function count() {
-      if (pop.playState === "idle") return; // Superseded by a newer score.
+      if (counters.get(label) !== pop) return;
       const progress = Math.max(0, (pop.currentTime - 100) / 650);
-      if (progress >= 1 || !ladderVisible() || reducedMotion.matches) {
-        delete roll.dataset.count;
-        return;
-      }
+      if (progress >= 1 || pop.playState === "idle" || !ladderVisible() || reducedMotion.matches)
+        return finish();
       const cents = Math.trunc(delta * (1 - Math.pow(1 - progress, 1.45)));
       roll.dataset.count = signedPoints(cents);
       requestAnimationFrame(count);
@@ -236,33 +242,63 @@
     count();
   }
 
-  // Store integer hundredths by franchise, so a team keeps its own change
-  // through a reorder or a refresh. An initial total is only a baseline.
+  // Keep the last nonzero change per franchise and week, in hundredths.
+  // Read the old session key too so an open ladder survives the upgrade.
   const changesKey = "scl:playoffs:2026:changes";
   let changes;
-  try { changes = JSON.parse(sessionStorage.getItem(changesKey)); } catch (_) {}
-  function paintChanges(round) {
-    const previous = changes?.week === round.week ? changes.teams : null;
-    const teams = {};
-    for (const team of round.ranked) {
-      const prior = previous?.[team.id];
-      const changed = Number.isSafeInteger(prior?.total) && team.cents !== prior.total;
-      const delta = changed ? team.cents - prior.total : prior?.delta;
-      teams[team.id] = { total: team.cents, delta };
-      const label = rows.get(team.id).querySelector(".scl-ladder-change");
-      const value = Number.isSafeInteger(delta) && delta !== 0 ? signedPoints(delta) : "";
-      if (changed || label.lastElementChild.textContent !== value) {
-        label.getAnimations?.().forEach(animation => animation.cancel());
-        delete label.firstElementChild.dataset.count;
-        label.lastElementChild.textContent = value;
-        label.classList.toggle("is-long", value.length > 6);
-        label.title = value ? "Latest score change for " + TEAMS[team.id].name : "";
-        if (changed && ladderVisible() && !reducedMotion.matches && label.animate)
-          countChange(label, delta);
+  function savedTeams(week) {
+    const teams = changes?.week === week ? { ...changes.teams } : {};
+    for (const store of ["localStorage", "sessionStorage"]) {
+      let saved;
+      try { saved = JSON.parse(window[store].getItem(changesKey)); } catch (_) { continue; }
+      if (saved?.week !== week) continue;
+      for (const { id } of QUALIFIED) {
+        const entry = saved.teams?.[id];
+        if (!Number.isSafeInteger(entry?.total)) continue;
+        const prior = teams[id];
+        // A second tab may have seen a newer change while this one was hidden.
+        if (!prior || (entry.at || 0) > (prior.at || 0) ||
+            (entry.total === prior.total && !prior.delta && entry.delta)) teams[id] = entry;
       }
     }
+    return teams;
+  }
+
+  function showChange(id, delta, animate) {
+    const label = rows.get(id).querySelector(".scl-ladder-change");
+    const value = Number.isSafeInteger(delta) && delta !== 0 ? signedPoints(delta) : "";
+    if (!animate && label.lastElementChild.textContent === value) return;
+    counters.get(label)?.cancel();
+    delete label.firstElementChild.dataset.count;
+    label.lastElementChild.textContent = value;
+    label.classList.toggle("is-long", value.length > 6);
+    label.title = value ? "Latest score change for " + TEAMS[id].name : "";
+    if (animate && value && ladderVisible() && !reducedMotion.matches && label.animate) {
+      // A failed visual effect must not hide the result or skip the other teams.
+      try { countChange(label, delta); } catch (_) { delete label.firstElementChild.dataset.count; }
+    }
+  }
+
+  function paintChanges(round) {
+    const previous = savedTeams(round.week);
+    const teams = {};
+    for (const team of round.ranked) {
+      const { id, cents } = team;
+      const prior = previous[id];
+      // The first total is a baseline. An unchanged poll never clears a change.
+      if (!prior) teams[id] = { total: cents };
+      else if (cents === prior.total) teams[id] = prior;
+      else teams[id] = { total: cents, delta: cents - prior.total, at: Date.now() };
+      const shown = changes?.week === round.week ? changes.teams[id] : null;
+      showChange(id, teams[id].delta, Boolean(prior) && (shown || prior).total !== cents);
+    }
     changes = { week: round.week, teams };
-    try { sessionStorage.setItem(changesKey, JSON.stringify(changes)); } catch (_) {}
+    const json = JSON.stringify(changes);
+    for (const store of ["localStorage", "sessionStorage"]) {
+      try {
+        if (window[store].getItem(changesKey) !== json) window[store].setItem(changesKey, json);
+      } catch (_) {} // Storage is optional. The live page still keeps its changes in memory.
+    }
   }
 
   function paintLists(round) {
@@ -600,6 +636,9 @@
   if (!archive.hidden) {
     archivedTeams.append(...roundOne.eliminated.map(getRow));
     paintLists({ advancing: roundOne.advancing.map(({ id }) => ({ id })), eliminated: [] });
+    // Restore immediately, even if the first live request is slow or retries.
+    const saved = savedTeams(SCL_ROUND.week);
+    for (const { id } of roundOne.advancing) showChange(id, saved[id]?.delta, false);
   }
   const tab = document.querySelector('.site-tab-nav [data-tab="playoffs"]');
   tab?.addEventListener("click", () => { if (ladderVisible()) refresh(); });
