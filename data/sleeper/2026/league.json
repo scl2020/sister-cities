@@ -234,11 +234,6 @@
   "last_pinned_message_id": null,
   "last_read_id": null,
   "previous_league_id": "1257104280452599808",
-  "bracket_id": 1438811672704716800,
-  "bracket_overrides_id": 1441376510614208500,
-  "group_id": null,
-  "loser_bracket_id": 1438811672717299700,
-  "loser_bracket_overrides_id": 1441376510656139300,
   "roster_positions": [
     "QB",
     "RB",
@@ -256,5 +251,10 @@
     "BN",
     "BN"
   ],
+  "bracket_id": 1438811672704716800,
+  "bracket_overrides_id": 1441376510614208500,
+  "group_id": null,
+  "loser_bracket_id": 1438811672717299700,
+  "loser_bracket_overrides_id": 1441376510656139300,
   "total_rosters": 10
 }
