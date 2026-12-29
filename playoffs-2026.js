@@ -75,17 +75,45 @@
   document.addEventListener('pointerdown',event => {
     if(!picker.contains(event.target)) close();
   });
+  const poster = document.getElementById('scl-playoffs-launch');
+  if (poster?.showModal && typeof TEAMS !== 'undefined') {
+    poster.querySelectorAll('[data-cup-logo]').forEach(image => {
+      image.setAttribute('href', TEAMS[image.dataset.cupLogo].logo);
+    });
+    poster.querySelector('button').addEventListener('click', () => poster.close());
+    poster.addEventListener('click', event => {
+      if (event.target === poster) poster.close();
+    });
+    poster.addEventListener('close', () => {
+      if (!poster.open && root.classList.contains('active')) tabButton.focus({preventScroll:true});
+    });
+  }
+  // Real tab visits always open the matchup. Preserve explicit archive links
+  // and let a pull-to-refresh go directly back to the score.
+  let followingLink = false;
+  let restoring = performance.getEntriesByType('navigation')[0]?.type === 'reload';
   document.querySelectorAll('.site-tab-nav [data-tab]').forEach(tab => {
-    tab.addEventListener('click',() => { close(); syncLocation(); });
+    tab.addEventListener('click',() => {
+      close();
+      if (tab === tabButton && !followingLink) select(0);
+      syncLocation();
+      if (tab !== tabButton || selected !== 0) {
+        if (poster?.open) poster.close();
+        return;
+      }
+      if (!restoring && poster?.showModal && !poster.open) poster.showModal();
+    });
   });
   function openLinkedYear(){
     const index = linkedYear();
     if(index < 0) return;
     select(index);
-    tabButton?.click();
+    followingLink = true;
+    try { tabButton?.click(); } finally { followingLink = false; }
   }
   select(0);
   openLinkedYear();
+  restoring = false;
   window.addEventListener('hashchange',openLinkedYear);
 })();
 
