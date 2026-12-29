@@ -109,7 +109,7 @@
 }
 #tab-playoffs:has(#playoffs-panel-2026:not([hidden])) .scl-playoffs-wordmark { display:none; }
 
-/* Championship scoreboard. The two sides stay fixed as the lead changes. */
+/* Championship scoreboard using the Week 16 live row layout. */
 #tab-playoffs .scl-ladder {
   width:100%; max-width:760px; margin:0 auto; font-family:Inter,system-ui,sans-serif;
 }
@@ -118,69 +118,107 @@
   text-align:left;
 }
 #scl-championship-title {
-  margin:20px 0 16px; text-align:center; text-transform:uppercase;
-  color:#ffda85; letter-spacing:2.3px;
-  font:800 clamp(19px,3.1vw,22px)/1.1 "Barlow Condensed",Inter,sans-serif;
+  display:flex; align-items:center; margin:12px 0 7px;
+  min-height:34px; padding:8px 12px; border-radius:6px;
+  color:#241904; text-shadow:0 1px 1px #fff8c780;
+  font:800 16px/1 "Barlow Condensed",Inter,sans-serif;
+  text-transform:uppercase; letter-spacing:1.4px;
+  background:linear-gradient(115deg,#cf9b45,#fae2a1 23%,#dba64e 39%,#ffefb4 57%,#e5b860 79%,#ad7521);
+  box-shadow:inset 0 1px #ffedb5,inset 0 -1px #855416;
 }
-#tab-playoffs .scl-duel { position:relative; }
-#tab-playoffs .scl-ladder-list { display:grid; list-style:none; padding:0; margin:0; }
-#tab-playoffs #scl-championship-teams {
-  grid-template-columns:repeat(2,minmax(0,1fr));
-}
-#tab-playoffs .scl-versus {
-  position:absolute; inset:0; margin:auto; width:30px; display:grid;
-  place-items:center; pointer-events:none; color:#ffda85;
-  font:italic 800 clamp(21px,4vw,30px)/1 "Barlow Condensed",Impact,sans-serif;
-}
+#tab-playoffs .scl-ladder-list { display:grid; gap:6px; list-style:none; padding:0; margin:0; }
 #tab-playoffs .scl-ladder-row { display:flex; align-items:center; min-width:0; }
-#tab-playoffs .scl-ladder-team { display:flex; align-items:center; min-width:0; }
+#scl-championship-teams .scl-ladder-row {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(98px,max-content) minmax(max-content,1fr); gap:10px;
+  align-items:center; min-height:60px; padding:8px 13px;
+  border:1px solid rgba(184,214,241,.20); border-left:3px solid #ebc36b;
+  border-radius:8px; background:#082f53; color:#fff;
+}
+#tab-playoffs .scl-ladder-team {
+  display:flex; flex-direction:row; align-items:center; gap:12px; min-width:0;
+}
 #tab-playoffs .scl-ladder-team .logo-dot {
-  display:inline-flex; align-items:center; justify-content:center; border:0; background:transparent;
+  display:inline-flex; flex:0 0 44px; width:44px; height:44px;
+  align-items:center; justify-content:center;
+  border:0; background:transparent;
 }
 #tab-playoffs .scl-ladder-team .logo-img { width:100%; height:100%; }
-#tab-playoffs .scl-ladder-team .team-pill-text {
-  color:white; line-height:1.15; font-weight:600; white-space:normal; overflow-wrap:anywhere;
-}
-#scl-championship-teams .scl-ladder-row, #scl-championship-teams .scl-ladder-team {
-  flex-direction:column; text-align:center; width:100%;
-}
-#tab-playoffs #scl-championship-teams .logo-dot {
-  width:clamp(58px,15.5vw,84px); height:clamp(58px,15.5vw,84px);
-  filter:drop-shadow(0 3px 5px #0009);
-}
 #tab-playoffs .scl-ladder-identity {
-  display:flex; flex-direction:column; gap:5px; width:86%; margin-top:8px; align-items:center;
+  display:flex; flex-direction:column; align-items:flex-start; min-width:0; gap:3px;
 }
-#tab-playoffs #scl-championship-teams .team-pill-text {
-  font:700 clamp(20px,4vw,26px)/1.15 "Barlow Condensed",Inter,sans-serif; text-shadow:0 2px 5px #000c;
+#tab-playoffs .scl-ladder-team .team-pill-text {
+  min-width:0; white-space:normal; overflow-wrap:anywhere;
+  font-size:15px; font-weight:600; line-height:1.2; color:#fff;
 }
 #tab-playoffs .scl-ladder-remaining {
-  display:grid; place-content:center; width:100%; min-height:2.36em;
-  font:500 clamp(11px,1.75vw,13px)/1.18 "Barlow Condensed",Inter,sans-serif;
-  color:#cedceb; white-space:normal; text-wrap:balance; word-spacing:2px;
+  color:#cbd2dc; font:500 11px/1.18 "Barlow Condensed",Inter,sans-serif;
+  white-space:normal; text-wrap:balance; word-spacing:3px; text-align:left;
 }
-#tab-playoffs .scl-ladder-score {
-  order:1; margin-top:5px; display:flex; align-items:baseline; gap:5px;
-  font-variant-numeric:tabular-nums; text-align:center; color:white;
-}
-#tab-playoffs .scl-ladder-points {
-  font:800 clamp(35px,7vw,48px)/1 "Barlow Condensed",Inter,sans-serif;
-}
-#tab-playoffs .scl-ladder-unit { font-size:10px; letter-spacing:.8px; color:#f1cf89; }
+#tab-playoffs .scl-ladder-remaining:empty { display:none; }
 #tab-playoffs .scl-ladder-change {
-  order:2; position:relative; white-space:nowrap; text-align:center; min-width:0;
-  color:#90f6bb; font:800 clamp(26px,5vw,34px)/1 "Barlow Condensed",Inter,sans-serif;
+  position:relative; justify-self:center; white-space:nowrap; text-align:center;
+  color:#90f6bb; font:800 37px/1 "Barlow Condensed",Inter,sans-serif;
   text-shadow:0 0 13px rgba(110,255,174,.24); font-variant-numeric:tabular-nums;
   transform-origin:center;
 }
-#scl-championship-teams:has(.scl-ladder-change span:last-child:not(:empty)) .scl-ladder-change {
-  margin-top:5px; min-height:1em;
-}
+/* The final value reserves its width while the visual counter runs. */
 #tab-playoffs .scl-ladder-roll[data-count] {
   position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
 }
 #tab-playoffs .scl-ladder-roll[data-count]::before { content:attr(data-count); }
 #tab-playoffs .scl-ladder-roll[data-count] + span { opacity:0; }
+#tab-playoffs .scl-ladder-score {
+  display:flex; flex-direction:column; align-items:flex-end; gap:2px;
+  font-variant-numeric:tabular-nums; text-align:right;
+}
+#tab-playoffs .scl-ladder-points {
+  font-family:"Barlow Condensed",Inter,sans-serif;
+  font-size:28px; line-height:1; font-weight:800; color:#fff;
+}
+#tab-playoffs .scl-ladder-unit {
+  font-size:9px; line-height:1; letter-spacing:.7px; color:#b3cbe0;
+}
+@media(max-width:720px) {
+  #scl-championship-teams .scl-ladder-row { min-height:56px; padding:7px 10px; gap:7px; }
+  #tab-playoffs .scl-ladder-remaining { word-spacing:2px; }
+  #tab-playoffs .scl-ladder-change { font-size:32px; }
+  #tab-playoffs .scl-ladder-team { gap:9px; }
+  #tab-playoffs .scl-ladder-team .logo-dot { width:38px; height:38px; flex-basis:38px; }
+  #tab-playoffs .scl-ladder-team .team-pill-text { font-size:14px; }
+  #tab-playoffs .scl-ladder-points { font-size:25px; }
+  #scl-championship-title { padding-inline:10px; }
+}
+@media(max-width:545px) {
+  #scl-championship-teams .scl-ladder-row {
+    grid-template-columns:minmax(0,1fr) minmax(78px,max-content) minmax(max-content,.66fr);
+  }
+  #tab-playoffs .scl-ladder-change.is-long { font-size:26px; }
+}
+@media(max-width:414px) {
+  #scl-championship-teams .scl-ladder-row {
+    grid-template-columns:minmax(0,1fr) minmax(71px,max-content) minmax(max-content,.58fr);
+    gap:6px; padding-inline:8px;
+  }
+  #tab-playoffs .scl-ladder-team { gap:6px; }
+  #tab-playoffs .scl-ladder-team .logo-dot { width:35px; height:35px; flex-basis:35px; }
+  #tab-playoffs .scl-ladder-change { font-size:29px; }
+  #tab-playoffs .scl-ladder-change.is-long { font-size:23px; }
+}
+@media(max-width:374px) {
+  #scl-championship-teams .scl-ladder-row {
+    grid-template-columns:minmax(0,1fr) minmax(59px,max-content) minmax(max-content,.52fr);
+    padding-inline:6px; gap:6px;
+  }
+  #tab-playoffs .scl-ladder-team .logo-dot { width:32px; height:32px; flex-basis:32px; }
+  #tab-playoffs .scl-ladder-team { gap:5px; }
+  #tab-playoffs .scl-ladder-points { font-size:22px; }
+  #tab-playoffs .scl-ladder-change { font-size:24px; }
+  #tab-playoffs .scl-ladder-change.is-long { font-size:20px; }
+  #tab-playoffs .scl-ladder-team .team-pill-text { font-size:13px; }
+}
+@media(max-width:330px) {
+  #tab-playoffs .scl-ladder-team .team-pill-text { font-size:12px; letter-spacing:-.15px; }
+}
 
 /* Matching frozen cards for both completed rounds. */
 #tab-playoffs .scl-out-week { width:72%; max-width:510px; margin:clamp(26px,7vw,40px) auto 0; }
