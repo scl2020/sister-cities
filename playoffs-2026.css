@@ -348,7 +348,11 @@ html:has(#scl-box-score[open]) { overflow:hidden; overflow-anchor:none; }
 html:has(#scl-playoffs-launch[open]) { overflow:hidden; overflow-anchor:none; }
 #scl-playoffs-launch {
   margin:auto; padding:0; position:fixed; inset:0; isolation:isolate;
-  width:min(92vw,71vh,610px); width:min(92vw,71dvh,610px); aspect-ratio:4/5;
+  /* WebKit can collapse an auto-height dialog to its border. Size both axes
+     explicitly from the same 4:5 frame, including when browser bars move. */
+  box-sizing:border-box;
+  width:min(92vw,71vh,610px); height:min(115vw,88.75vh,762.5px);
+  width:min(92vw,71dvh,610px); height:min(115vw,88.75dvh,762.5px);
   max-width:none; max-height:none; border:1px solid #bf914d; border-radius:9px;
   color:white; overflow:hidden;
   background:#021329 url("./assets/championship-stadium-2027.webp") center/cover no-repeat;
@@ -363,7 +367,7 @@ html:has(#scl-playoffs-launch[open]) { overflow:hidden; overflow-anchor:none; }
 }
 #scl-playoffs-launch button:hover { background:#153657; }
 #scl-playoffs-launch button:focus-visible { outline:2px solid #ffe1a7; outline-offset:2px; }
-.scl-title-art { position:absolute; inset:0; display:block; width:100%; height:100%; }
+.scl-title-art { display:block; width:100%; height:100%; }
 .scl-title-art .cup-ray { transform:rotate(-23deg); transform-origin:0 0; }
 .scl-title-art .cup-crest { filter:drop-shadow(0 1px 12px #80c4ff61); }
 .scl-title-art .cup-heading { filter:drop-shadow(0 6px 7px #000a); }
