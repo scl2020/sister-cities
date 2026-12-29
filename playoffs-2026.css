@@ -102,13 +102,6 @@
   content:""; position:absolute; inset:-8px 0;
 }
 
-/* Keep the season picker and historical bracket branding independent. */
-#tab-playoffs .scl-playoffs-crest { display:none; }
-#tab-playoffs:has(#playoffs-panel-2026:not([hidden])) .scl-playoffs-crest {
-  display:block; width:clamp(53px,8vw,68px); height:auto; margin-block:-8px;
-}
-#tab-playoffs:has(#playoffs-panel-2026:not([hidden])) .scl-playoffs-wordmark { display:none; }
-
 /* Championship scoreboard using the Week 16 live row layout. */
 #tab-playoffs .scl-ladder {
   width:100%; max-width:760px; margin:0 auto; font-family:Inter,system-ui,sans-serif;
