@@ -60,7 +60,7 @@
     "trade_review_days": 1,
     "bench_lock": 1,
     "offseason_adds": 0,
-    "leg": 16,
+    "leg": 17,
     "reserve_slots": 1,
     "reserve_allow_cov": 1,
     "daily_waivers_last_ran": 28
@@ -222,18 +222,21 @@
     "st_ff": 0.5,
     "idp_tkl_ast": 0
   },
-  "last_message_id": "1443752653623398400",
+  "last_message_id": "1443912212593795072",
   "last_author_avatar": null,
   "last_author_display_name": "sys",
   "last_author_id": "166666666666666666",
   "last_author_is_bot": true,
   "last_message_attachment": null,
-  "draft_id": "1388938049043320832",
   "last_message_text_map": null,
-  "last_message_time": 1798579965552,
+  "last_message_time": 1798618007375,
   "last_pinned_message_id": null,
+  "draft_id": "1388938049043320832",
   "last_read_id": null,
   "previous_league_id": "1257104280452599808",
+  "bracket_id": 1438811672704716800,
+  "bracket_overrides_id": 1441376510614208500,
+  "group_id": null,
   "roster_positions": [
     "QB",
     "RB",
@@ -251,9 +254,6 @@
     "BN",
     "BN"
   ],
-  "group_id": null,
-  "bracket_id": 1438811672704716800,
-  "bracket_overrides_id": 1441376510614208500,
   "loser_bracket_id": 1438811672717299700,
   "loser_bracket_overrides_id": 1441376510656139300,
   "total_rosters": 10
